@@ -572,9 +572,10 @@ const Login = () => {
           onVerified={() => {
             setMfaFactorId(null);
             setLoginError(null);
-            const userId = currentAuthUserId;
             void (async () => {
               try {
+                const { data: sessionData } = await supabase.auth.getSession();
+                const userId = sessionData.session?.user?.id ?? currentAuthUserId;
                 if (userId) await finishRedirect(userId);
               } catch (redirectError) {
                 console.error("[AUTH] contexto pós-login inválido após MFA", redirectError);
