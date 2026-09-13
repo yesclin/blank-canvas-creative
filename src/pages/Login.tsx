@@ -16,6 +16,8 @@ import { withTimeout } from "@/lib/asyncTimeout";
 import { checkPlatformAdmin } from "@/lib/platformAdmin";
 import { useAuthIdentity } from "@/hooks/useAuthIdentity";
 import { prefetchEssentialClinicData } from "@/lib/postLoginPrefetch";
+import { clearMfaCache, getMfaStatus } from "@/hooks/useMfa";
+import { MfaChallengeForm } from "@/components/auth/MfaChallengeForm";
 
 type AuthErrorLike = { message?: unknown; code?: unknown; status?: unknown; name?: unknown; cause?: unknown; stack?: unknown };
 type QueryResult<T> = { data: T | null; error: unknown };
@@ -267,6 +269,7 @@ const Login = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { userId: currentAuthUserId, isLoading: authIdentityLoading } = useAuthIdentity();
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
   const navigatedRef = useRef(false);
   const loginInFlightRef = useRef(false);
 
@@ -284,6 +287,19 @@ const Login = () => {
     console.log("SUPABASE_KEY_REF:", keyRef || "não identificado");
   }, []);
 
+  const finishRedirect = async (userId: string, mounted = true) => {
+      if (navigatedRef.current) return;
+      const context = await loadPostLoginContext(userId);
+      const dest = context.isPlatformAdmin ? "/super-admin" : "/app/dashboard";
+      navigatedRef.current = true;
+      if (!mounted) return;
+      if (context.clinic?.id && !context.isPlatformAdmin) {
+        void prefetchEssentialClinicData({ queryClient, userId, clinicId: context.clinic.id });
+      }
+      updateDiagnostic("redirect", "success", dest);
+      navigate(dest, { replace: true });
+  };
+
   useEffect(() => {
     let mounted = true;
     const goTo = async (userId: string) => {
@@ -297,6 +313,12 @@ const Login = () => {
       }
       if (navigatedRef.current) return;
       try {
+        // Sessão existente em AAL1 com fator TOTP verificado NÃO libera o app.
+        const mfa = await getMfaStatus({ force: true });
+        if (!mfa.satisfied && mfa.factorId) {
+          setMfaFactorId(mfa.factorId);
+          return;
+        }
         const context = await loadPostLoginContext(userId);
         const dest = context.isPlatformAdmin ? "/super-admin" : "/app/dashboard";
         navigatedRef.current = true;
@@ -463,6 +485,21 @@ const Login = () => {
 
     rememberAuthenticatedUser(data.user.id);
     try { hardClearReactQueryCache(queryClient, "login-after-auth", { userId: data.user.id }); } catch { /* ignore */ }
+
+    // Segunda etapa: se a conta tem fator TOTP verificado, a sessão está em
+    // AAL1 e nada do app é liberado até o código de 6 dígitos ser validado.
+    clearMfaCache();
+    try {
+      const mfa = await getMfaStatus({ force: true });
+      if (!mfa.satisfied && mfa.factorId) {
+        loginInFlightRef.current = false;
+        setIsLoading(false);
+        setMfaFactorId(mfa.factorId);
+        return;
+      }
+    } catch (mfaError) {
+      console.error("[AUTH] falha ao verificar segunda etapa", mfaError);
+    }
 
     // Confirma sessão + auth.uid() + perfil + clínica + role/permissões antes
     // de redirecionar. Não entramos no /app com contexto incompleto.
