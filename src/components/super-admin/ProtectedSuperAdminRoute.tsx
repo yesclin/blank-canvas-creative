@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { usePlatformAdmin } from '@/hooks/usePlatformAdmin';
 import { Loader2 } from 'lucide-react';
+import { RequireMfa } from '@/components/auth/RequireMfa';
 
 interface Props {
   children: ReactNode;
@@ -32,7 +33,7 @@ export function ProtectedSuperAdminRoute({ children }: Props) {
     // Se o layout do super-admin já foi autorizado nesta montagem, não o
     // desmontamos por uma revalidação transitória. Isso evita flash branco e
     // spinner global em navegação comum entre páginas filhas.
-    if (hasAuthorizedOnceRef.current) return <>{children}</>;
+    if (hasAuthorizedOnceRef.current) return <RequireMfa>{children}</RequireMfa>;
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -50,7 +51,7 @@ export function ProtectedSuperAdminRoute({ children }: Props) {
     if ((totalAdmins ?? 0) > 0 && !isPlatformAdmin) {
       return <Navigate to="/app" replace />;
     }
-    return <>{children}</>;
+    return <RequireMfa>{children}</RequireMfa>;
   }
 
   if (!isPlatformAdmin) {
@@ -61,5 +62,5 @@ export function ProtectedSuperAdminRoute({ children }: Props) {
   }
 
   hasAuthorizedOnceRef.current = true;
-  return <>{children}</>;
+  return <RequireMfa>{children}</RequireMfa>;
 }

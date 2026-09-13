@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { AppLoadingFallback } from "./AppLoadingFallback";
 import { useAuthIdentity } from "@/hooks/useAuthIdentity";
+import { RequireMfa } from "@/components/auth/RequireMfa";
 
 type RequireAuthProps = {
   children: ReactNode;
@@ -34,5 +35,5 @@ export function RequireAuth({ children }: RequireAuthProps) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  return <>{children}</>;
+  return <RequireMfa>{children}</RequireMfa>;
 }
