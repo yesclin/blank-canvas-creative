@@ -564,6 +564,37 @@ const Login = () => {
     setIsLoading(false);
   };
 
+  if (mfaFactorId) {
+    return (
+      <div className="min-h-screen hero-gradient flex items-center justify-center p-6">
+        <MfaChallengeForm
+          factorId={mfaFactorId}
+          onVerified={() => {
+            setMfaFactorId(null);
+            setLoginError(null);
+            const userId = currentAuthUserId;
+            void (async () => {
+              try {
+                if (userId) await finishRedirect(userId);
+              } catch (redirectError) {
+                console.error("[AUTH] contexto pós-login inválido após MFA", redirectError);
+                setLoginError(getAuthErrorMessage(redirectError));
+              }
+            })();
+          }}
+          onCancel={() => {
+            setMfaFactorId(null);
+            clearMfaCache();
+            void (async () => {
+              const { completeLocalLogout } = await import("@/lib/authLifecycle");
+              await completeLocalLogout(queryClient, "mfa-challenge-cancelled");
+            })();
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen hero-gradient flex">
       {/* Left Panel - Form */}
