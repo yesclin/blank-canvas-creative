@@ -13,7 +13,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getEmailService } from "../_shared/email-service.ts";
 import { generateWelcomeEmail } from "../_shared/email-templates.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { checkRateLimits, getClientIp, tooManyRequestsResponse } from "../_shared/rate-limit.ts";
+import { enforceRateLimits, getClientIp } from "../_shared/rate-limit.ts";
 
 
 interface AcceptInviteRequest {
@@ -54,13 +54,13 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Rate limit: 5 per token/15min + 20 per IP/15min.
-    const acceptVerdict = await checkRateLimits([
+    // FAIL-CLOSED: creates an account and grants clinic access — a limiter
+    // outage must never let the invite flow run unthrottled.
+    const acceptLimited = await enforceRateLimits([
       { scope: "accept_invite_token", identifier: token.trim(), limit: 5, windowSeconds: 900 },
       { scope: "accept_invite_ip", identifier: getClientIp(req), limit: 20, windowSeconds: 900 },
-    ]);
-    if (!acceptVerdict.allowed) {
-      return tooManyRequestsResponse(acceptVerdict.retryAfter, corsHeaders);
-    }
+    ], corsHeaders, "closed");
+    if (acceptLimited) return acceptLimited;
 
     console.log("Looking for invitation with token");
 

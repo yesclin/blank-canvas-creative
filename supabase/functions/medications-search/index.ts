@@ -1,5 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { checkRateLimits, getClientIp, tooManyRequestsResponse } from "../_shared/rate-limit.ts";
+import { enforceRateLimits, getClientIp } from "../_shared/rate-limit.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // ── Types ──────────────────────────────────────────────────────────
@@ -220,13 +220,14 @@ Deno.serve(async (req) => {
 
     // Rate limit: 60 searches per user/minute and 120 per IP/minute (typeahead
     // friendly, still caps scraping of the medication provider).
-    const medsVerdict = await checkRateLimits([
+    // FAIL-OPEN (justified): authenticated, read-only public medication
+    // catalogue lookup. It writes nothing and exposes no clinic/patient data,
+    // so a limiter outage must not break prescription typing.
+    const medsLimited = await enforceRateLimits([
       { scope: "meds_search_user", identifier: user.id, limit: 60, windowSeconds: 60 },
       { scope: "meds_search_ip", identifier: getClientIp(req), limit: 120, windowSeconds: 60 },
-    ]);
-    if (!medsVerdict.allowed) {
-      return tooManyRequestsResponse(medsVerdict.retryAfter, corsHeaders);
-    }
+    ], corsHeaders, "open");
+    if (medsLimited) return medsLimited;
 
     const { data: profile } = await supabase
       .from("profiles")
