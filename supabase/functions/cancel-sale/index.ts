@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkClinicCanWrite, CLINIC_WRITE_BLOCKED_MESSAGE } from "../_shared/clinic-write-guard.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 
