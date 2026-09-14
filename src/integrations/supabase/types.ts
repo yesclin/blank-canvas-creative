@@ -13263,6 +13263,36 @@ export type Database = {
           },
         ]
       }
+      rate_limit_counters: {
+        Row: {
+          bucket_key: string
+          created_at: string
+          expires_at: string
+          hits: number
+          updated_at: string
+          window_seconds: number
+          window_started_at: string
+        }
+        Insert: {
+          bucket_key: string
+          created_at?: string
+          expires_at: string
+          hits?: number
+          updated_at?: string
+          window_seconds: number
+          window_started_at?: string
+        }
+        Update: {
+          bucket_key?: string
+          created_at?: string
+          expires_at?: string
+          hits?: number
+          updated_at?: string
+          window_seconds?: number
+          window_started_at?: string
+        }
+        Relationships: []
+      }
       recurring_session_entries: {
         Row: {
           appointment_id: string | null
@@ -16493,6 +16523,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_slot_available__inner: {
+        Args: {
+          _clinic_id: string
+          _end_time: string
+          _professional_id: string
+          _scheduled_date: string
+          _start_time: string
+        }
+        Returns: boolean
+      }
       claim_first_platform_admin: {
         Args: { _full_name?: string }
         Returns: {
@@ -16513,9 +16553,22 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      cleanup_rate_limit_counters: { Args: never; Returns: number }
       clinic_can_mutate: { Args: { _clinic_id: string }; Returns: boolean }
       clinic_specialty_summary: { Args: { _clinic_id: string }; Returns: Json }
       complete_teleconsulta_precheck_by_token: {
+        Args: {
+          p_camera_ok: boolean
+          p_connection_ok: boolean
+          p_consent_accepted: boolean
+          p_identification_confirmed: boolean
+          p_microphone_ok: boolean
+          p_notes?: string
+          p_token: string
+        }
+        Returns: boolean
+      }
+      complete_teleconsulta_precheck_by_token__inner: {
         Args: {
           p_camera_ok: boolean
           p_connection_ok: boolean
@@ -16573,6 +16626,15 @@ export type Database = {
         Returns: undefined
       }
       enforce_privileged_mfa: { Args: never; Returns: undefined }
+      enforce_rate_limit: {
+        Args: {
+          _identifier: string
+          _limit: number
+          _scope: string
+          _window_seconds: number
+        }
+        Returns: undefined
+      }
       ensure_public_booking_default_schedule: {
         Args: { _clinic_id: string }
         Returns: undefined
@@ -16584,6 +16646,17 @@ export type Database = {
         Returns: boolean
       }
       find_or_create_public_patient: {
+        Args: {
+          _birth_date?: string
+          _clinic_id: string
+          _cpf?: string
+          _email?: string
+          _full_name: string
+          _phone: string
+        }
+        Returns: string
+      }
+      find_or_create_public_patient__inner: {
         Args: {
           _birth_date?: string
           _clinic_id: string
@@ -16629,6 +16702,19 @@ export type Database = {
         }[]
       }
       get_booked_slots: {
+        Args: {
+          _clinic_id: string
+          _date_end: string
+          _date_start: string
+          _professional_id: string
+        }
+        Returns: {
+          end_time: string
+          scheduled_date: string
+          start_time: string
+        }[]
+      }
+      get_booked_slots__inner: {
         Args: {
           _clinic_id: string
           _date_end: string
@@ -16701,6 +16787,10 @@ export type Database = {
         Returns: number
       }
       get_pre_registration_by_token: { Args: { _token: string }; Returns: Json }
+      get_pre_registration_by_token__inner: {
+        Args: { _token: string }
+        Returns: Json
+      }
       get_prontuario_resource_catalog: {
         Args: { p_clinic_id: string }
         Returns: {
@@ -16725,7 +16815,32 @@ export type Database = {
           working_days: Json
         }[]
       }
+      get_public_effective_schedule__inner: {
+        Args: { _clinic_id: string; _professional_id: string }
+        Returns: {
+          default_duration_minutes: number
+          source: string
+          working_days: Json
+        }[]
+      }
       get_public_procedures: {
+        Args: {
+          _clinic_id: string
+          _professional_id?: string
+          _specialty_id?: string
+        }
+        Returns: {
+          clinic_id: string
+          description: string
+          duration_minutes: number
+          id: string
+          is_active: boolean
+          name: string
+          price: number
+          specialty_id: string
+        }[]
+      }
+      get_public_procedures__inner: {
         Args: {
           _clinic_id: string
           _professional_id?: string
@@ -16752,7 +16867,27 @@ export type Database = {
           registration_number: string
         }[]
       }
+      get_public_professionals__inner: {
+        Args: { _clinic_id: string; _specialty_id?: string }
+        Returns: {
+          avatar_url: string
+          color: string
+          full_name: string
+          id: string
+          registration_number: string
+        }[]
+      }
       get_public_specialties: {
+        Args: { _clinic_id: string }
+        Returns: {
+          color: string
+          description: string
+          id: string
+          name: string
+          slug: string
+        }[]
+      }
+      get_public_specialties__inner: {
         Args: { _clinic_id: string }
         Returns: {
           color: string
@@ -16775,6 +16910,10 @@ export type Database = {
         }[]
       }
       get_teleconsulta_by_token: { Args: { p_token: string }; Returns: Json }
+      get_teleconsulta_by_token__inner: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       get_user_all_permissions: {
         Args: { _clinic_id?: string; _user_id: string }
         Returns: {
@@ -16808,6 +16947,10 @@ export type Database = {
       }
       is_recepcionista: { Args: { _user_id?: string }; Returns: boolean }
       log_teleconsulta_event_by_token: {
+        Args: { p_event_type: string; p_payload?: Json; p_token: string }
+        Returns: boolean
+      }
+      log_teleconsulta_event_by_token__inner: {
         Args: { p_event_type: string; p_payload?: Json; p_token: string }
         Returns: boolean
       }
@@ -16889,6 +17032,15 @@ export type Database = {
         Args: { _clinic_id: string; _specialty_slug: string }
         Returns: undefined
       }
+      rate_limit_hit: {
+        Args: {
+          _identifier: string
+          _limit: number
+          _scope: string
+          _window_seconds: number
+        }
+        Returns: Json
+      }
       refund_commission: {
         Args: { _id: string; _reason: string }
         Returns: undefined
@@ -16913,6 +17065,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      request_client_ip: { Args: never; Returns: string }
       request_subscription: { Args: { _cycle: string }; Returns: Json }
       reset_anamnesis_templates:
         | { Args: { p_clinic_id: string }; Returns: undefined }
@@ -16989,6 +17142,10 @@ export type Database = {
         Args: { _data: Json; _token: string }
         Returns: Json
       }
+      submit_pre_registration__inner: {
+        Args: { _data: Json; _token: string }
+        Returns: Json
+      }
       sync_appointment_teleconsultation_status: {
         Args: { p_appointment_id: string }
         Returns: undefined
@@ -17004,6 +17161,10 @@ export type Database = {
       }
       user_professional_id: { Args: { _user_id: string }; Returns: string }
       validate_clinical_document: { Args: { p_code: string }; Returns: Json }
+      validate_clinical_document__inner: {
+        Args: { p_code: string }
+        Returns: Json
+      }
       validate_teleconsultation_token: {
         Args: { p_token: string; p_token_type: string }
         Returns: {
