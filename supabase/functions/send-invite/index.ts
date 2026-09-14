@@ -5,6 +5,7 @@ import {
   getCorsHeaders,
   isAllowedOrigin,
 } from "../_shared/cors.ts";
+import { checkClinicCanWrite, CLINIC_WRITE_BLOCKED_MESSAGE } from "../_shared/clinic-write-guard.ts";
 /**
  * YESCLIN Send Invite Edge Function
  * 
@@ -197,6 +198,14 @@ export const handler = async (req: Request): Promise<Response> => {
     if (!isAdmin) {
       return new Response(
         JSON.stringify({ success: false, error: "Apenas administradores podem convidar usuários" }),
+        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    const clinicWrite = await checkClinicCanWrite(supabaseAdmin, profile.clinic_id);
+    if (!clinicWrite.allowed) {
+      return new Response(
+        JSON.stringify({ success: false, error: CLINIC_WRITE_BLOCKED_MESSAGE, code: "CLINIC_WRITE_BLOCKED" }),
         { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
