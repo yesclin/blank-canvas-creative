@@ -12,7 +12,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getEmailService, sanitizeEmail, isValidEmail } from "../_shared/email-service.ts";
 import { generatePasswordResetEmail } from "../_shared/email-templates.ts";
 import { getCorsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
-import { checkRateLimits, getClientIp, tooManyRequestsResponse } from "../_shared/rate-limit.ts";
+import { enforceRateLimits, getClientIp } from "../_shared/rate-limit.ts";
 
 interface PasswordResetRequest {
   email: string;
@@ -54,13 +54,13 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Rate limit: 5 per normalized e-mail/hour + 20 per IP/hour.
     // Generic 429 — it never reveals whether the e-mail exists.
-    const resetVerdict = await checkRateLimits([
+    // FAIL-CLOSED: if the limiter itself fails, refuse with 503 and never send
+    // the reset e-mail — a broken limiter must not open a brute-force window.
+    const resetLimited = await enforceRateLimits([
       { scope: "pwreset_email", identifier: sanitizedEmail, limit: 5, windowSeconds: 3600 },
       { scope: "pwreset_ip", identifier: getClientIp(req), limit: 20, windowSeconds: 3600 },
-    ]);
-    if (!resetVerdict.allowed) {
-      return tooManyRequestsResponse(resetVerdict.retryAfter, corsHeaders);
-    }
+    ], corsHeaders, "closed");
+    if (resetLimited) return resetLimited;
 
     console.log("[send-password-reset] Processing reset for email");
 

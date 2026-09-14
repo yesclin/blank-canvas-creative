@@ -1,5 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { checkRateLimits, getClientIp, tooManyRequestsResponse } from "../_shared/rate-limit.ts";
+import { enforceRateLimits, getClientIp } from "../_shared/rate-limit.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 interface CNPJResponse {
@@ -56,12 +56,12 @@ serve(async (req) => {
     }
 
     // Rate limit: 20 lookups per IP/hour (protects the upstream Receita API).
-    const cnpjVerdict = await checkRateLimits([
+    // FAIL-OPEN (justified): read-only lookup of public company registry data,
+    // no writes and no sensitive data. Upstream Receita API has its own limits.
+    const cnpjLimited = await enforceRateLimits([
       { scope: 'cnpj_ip', identifier: getClientIp(req), limit: 20, windowSeconds: 3600 },
-    ]);
-    if (!cnpjVerdict.allowed) {
-      return tooManyRequestsResponse(cnpjVerdict.retryAfter, corsHeaders);
-    }
+    ], corsHeaders, "open");
+    if (cnpjLimited) return cnpjLimited;
 
     console.log('Consultando CNPJ:', cleanCNPJ);
 
