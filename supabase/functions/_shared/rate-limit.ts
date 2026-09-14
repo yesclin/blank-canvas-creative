@@ -30,7 +30,16 @@ export interface RateLimitRule {
 export interface RateLimitVerdict {
   allowed: boolean;
   retryAfter: number;
+  /** True when the counter store itself failed (not a real limit hit). */
+  storeFailed: boolean;
 }
+
+/**
+ * How an endpoint reacts when the counter store itself fails.
+ * - "closed": deny with 503 and never run the operation (writes, auth, invites).
+ * - "open": proceed without limiting (low-risk read-only lookups only).
+ */
+export type RateLimitFailureMode = "closed" | "open";
 
 export function getClientIp(req: Request): string {
   const h = req.headers;
@@ -60,13 +69,20 @@ function adminClient() {
 }
 
 /**
- * Applies every rule. Returns the first verdict that blocks the request.
- * Fails open (allowed) if the counter store itself is unreachable, so an
- * infrastructure hiccup never locks legitimate users out.
+ * Applies every rule. Returns the first verdict that blocks the request and
+ * reports whether the counter store itself failed (`storeFailed`).
+ *
+ * A store failure is NEVER reported as an allowed request: callers decide,
+ * per endpoint, whether that means 503 (fail-closed) or proceeding without a
+ * limit (fail-open). Use `enforceRateLimits` instead of reading this directly.
+ *
+ * Logs carry only the bucket scope and the error message — never identifiers,
+ * e-mails, tokens or passwords.
  */
 export async function checkRateLimits(rules: RateLimitRule[]): Promise<RateLimitVerdict> {
   const supabase = adminClient();
   let blocked: RateLimitVerdict | null = null;
+  let storeFailed = false;
 
   for (const rule of rules) {
     try {
@@ -78,18 +94,89 @@ export async function checkRateLimits(rules: RateLimitRule[]): Promise<RateLimit
       });
       if (error) {
         console.error("[rate-limit] store error", rule.scope, error.message);
+        storeFailed = true;
         continue;
       }
       const result = data as { allowed?: boolean; retry_after?: number } | null;
-      if (result && result.allowed === false && !blocked) {
-        blocked = { allowed: false, retryAfter: Number(result.retry_after ?? 60) };
+      if (!result || typeof result.allowed !== "boolean") {
+        console.error("[rate-limit] unexpected store payload", rule.scope);
+        storeFailed = true;
+        continue;
+      }
+      if (result.allowed === false && !blocked) {
+        blocked = {
+          allowed: false,
+          retryAfter: Number(result.retry_after ?? 60),
+          storeFailed: false,
+        };
       }
     } catch (err) {
-      console.error("[rate-limit] unexpected error", rule.scope, err);
+      console.error(
+        "[rate-limit] unexpected error",
+        rule.scope,
+        err instanceof Error ? err.message : "unknown",
+      );
+      storeFailed = true;
     }
   }
 
-  return blocked ?? { allowed: true, retryAfter: 0 };
+  if (blocked) return blocked;
+  return { allowed: !storeFailed, retryAfter: 0, storeFailed };
+}
+
+/**
+ * Single entry point for Edge Functions.
+ *
+ * Returns a Response when the request must NOT proceed:
+ * - 429 (with Retry-After) when the limit was really exceeded;
+ * - 503 (with Retry-After) when the limiter failed and mode is "closed".
+ * Returns null when the handler may continue.
+ */
+export async function enforceRateLimits(
+  rules: RateLimitRule[],
+  corsHeaders: Record<string, string>,
+  mode: RateLimitFailureMode,
+): Promise<Response | null> {
+  const verdict = await checkRateLimits(rules);
+
+  if (verdict.storeFailed) {
+    if (mode === "closed") {
+      console.error("[rate-limit] fail-closed: refusing request, limiter unavailable");
+      return rateLimiterUnavailableResponse(corsHeaders);
+    }
+    console.error("[rate-limit] fail-open: proceeding without limit, limiter unavailable");
+    return null;
+  }
+
+  if (!verdict.allowed) {
+    return tooManyRequestsResponse(verdict.retryAfter, corsHeaders);
+  }
+
+  return null;
+}
+
+/**
+ * Generic 503 for fail-closed endpoints. Exposes no internal detail about why
+ * the limiter failed.
+ */
+export function rateLimiterUnavailableResponse(
+  corsHeaders: Record<string, string>,
+  retryAfter = 30,
+): Response {
+  return new Response(
+    JSON.stringify({
+      error: "Serviço temporariamente indisponível. Tente novamente em instantes.",
+      code: "service_unavailable",
+    }),
+    {
+      status: 503,
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        "Retry-After": String(Math.max(1, Math.ceil(retryAfter))),
+      },
+    },
+  );
 }
 
 /**
