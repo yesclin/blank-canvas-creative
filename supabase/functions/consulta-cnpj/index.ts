@@ -55,6 +55,14 @@ serve(async (req) => {
       );
     }
 
+    // Rate limit: 20 lookups per IP/hour (protects the upstream Receita API).
+    const cnpjVerdict = await checkRateLimits([
+      { scope: 'cnpj_ip', identifier: getClientIp(req), limit: 20, windowSeconds: 3600 },
+    ]);
+    if (!cnpjVerdict.allowed) {
+      return tooManyRequestsResponse(cnpjVerdict.retryAfter, corsHeaders);
+    }
+
     console.log('Consultando CNPJ:', cleanCNPJ);
 
     // Query BrasilAPI (free, no auth required)
