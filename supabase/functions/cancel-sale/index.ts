@@ -144,6 +144,10 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Bloqueio de escrita para clínicas em atraso/bloqueadas/canceladas
+    const writeBlocked = await guardClinicWrite(supabase, profile.clinic_id, corsHeaders);
+    if (writeBlocked) return writeBlocked;
+
     console.log(`[cancel-sale] Starting transactional cancellation for sale ${sale_id} by user ${user.id}`);
 
     // Call the transactional database function
