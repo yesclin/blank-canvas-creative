@@ -63,7 +63,7 @@ function adminClient() {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       {
-        auth: { persistSession: false },
+        auth: { persistSession: false, autoRefreshToken: false },
         // Late-bound fetch: keeps the client honest about the current global
         // fetch instead of capturing it at construction time.
         global: { fetch: (...args) => globalThis.fetch(...args) },
