@@ -16946,6 +16946,19 @@ export type Database = {
         Returns: boolean
       }
       is_recepcionista: { Args: { _user_id?: string }; Returns: boolean }
+      log_clinical_integrity_event: {
+        Args: {
+          _action: string
+          _clinic_id: string
+          _description: string
+          _new: Json
+          _old: Json
+          _patient_id: string
+          _record_id: string
+          _table: string
+        }
+        Returns: undefined
+      }
       log_teleconsulta_event_by_token: {
         Args: { p_event_type: string; p_payload?: Json; p_token: string }
         Returns: boolean
