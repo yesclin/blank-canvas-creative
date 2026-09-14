@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkRateLimits, getClientIp, tooManyRequestsResponse } from "../_shared/rate-limit.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
@@ -36,6 +37,16 @@ const handler = async (req: Request): Promise<Response> => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Rate limit: 20 per IP/15min + 20 per token/15min (blocks token guessing
+    // without leaking whether the invite exists).
+    const inviteVerdict = await checkRateLimits([
+      { scope: "validate_invite_ip", identifier: getClientIp(req), limit: 20, windowSeconds: 900 },
+      { scope: "validate_invite_token", identifier: token.trim(), limit: 20, windowSeconds: 900 },
+    ]);
+    if (!inviteVerdict.allowed) {
+      return tooManyRequestsResponse(inviteVerdict.retryAfter, corsHeaders);
+    }
 
     // Find the invitation
     const { data: invitation, error: inviteError } = await supabaseAdmin

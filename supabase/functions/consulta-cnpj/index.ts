@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkRateLimits, getClientIp, tooManyRequestsResponse } from "../_shared/rate-limit.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 interface CNPJResponse {
@@ -52,6 +53,14 @@ serve(async (req) => {
         JSON.stringify({ error: 'CNPJ deve ter 14 dígitos' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
+    }
+
+    // Rate limit: 20 lookups per IP/hour (protects the upstream Receita API).
+    const cnpjVerdict = await checkRateLimits([
+      { scope: 'cnpj_ip', identifier: getClientIp(req), limit: 20, windowSeconds: 3600 },
+    ]);
+    if (!cnpjVerdict.allowed) {
+      return tooManyRequestsResponse(cnpjVerdict.retryAfter, corsHeaders);
     }
 
     console.log('Consultando CNPJ:', cleanCNPJ);
