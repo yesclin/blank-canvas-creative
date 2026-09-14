@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.prevent_signed_record_update() FROM PUBLIC, anon, authenticated;
