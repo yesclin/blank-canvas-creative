@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkClinicCanWrite, CLINIC_WRITE_BLOCKED_MESSAGE } from "../_shared/clinic-write-guard.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 
@@ -136,6 +137,14 @@ Deno.serve(async (req) => {
     if (!profile || profile.clinic_id !== clinic_id) {
       return new Response(
         JSON.stringify({ error: "Forbidden" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const clinicWrite = await checkClinicCanWrite(supabase, clinic_id);
+    if (!clinicWrite.allowed) {
+      return new Response(
+        JSON.stringify({ error: CLINIC_WRITE_BLOCKED_MESSAGE, code: "CLINIC_WRITE_BLOCKED" }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

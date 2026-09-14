@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkClinicCanWrite, CLINIC_WRITE_BLOCKED_MESSAGE } from "../_shared/clinic-write-guard.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 
@@ -60,6 +61,14 @@ Deno.serve(async (req) => {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const clinicWrite = await checkClinicCanWrite(supabaseAdmin, clinic_id);
+    if (!clinicWrite.allowed) {
+      return new Response(
+        JSON.stringify({ error: CLINIC_WRITE_BLOCKED_MESSAGE, code: "CLINIC_WRITE_BLOCKED" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     // Execute reset using raw SQL to disable trigger temporarily

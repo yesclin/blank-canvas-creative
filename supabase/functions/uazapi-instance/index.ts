@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkClinicCanWrite, CLINIC_WRITE_BLOCKED_MESSAGE } from "../_shared/clinic-write-guard.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 
@@ -110,6 +111,11 @@ Deno.serve(async (req) => {
       .eq("user_id", userId)
       .single();
     if (!profile || profile.clinic_id !== clinic_id) return jsonResponse({ error: "Forbidden" }, 403);
+
+    const clinicWrite = await checkClinicCanWrite(supabase, clinic_id);
+    if (!clinicWrite.allowed) {
+      return jsonResponse({ error: CLINIC_WRITE_BLOCKED_MESSAGE, code: "CLINIC_WRITE_BLOCKED" }, 403);
+    }
 
     const { data: roleRow } = await supabase
       .from("user_roles")

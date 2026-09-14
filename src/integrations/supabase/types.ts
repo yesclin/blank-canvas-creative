@@ -16599,6 +16599,7 @@ export type Database = {
       }
       cleanup_rate_limit_counters: { Args: never; Returns: number }
       clinic_can_mutate: { Args: { _clinic_id: string }; Returns: boolean }
+      clinic_can_write: { Args: { _clinic_id: string }; Returns: boolean }
       clinic_specialty_summary: { Args: { _clinic_id: string }; Returns: Json }
       complete_teleconsulta_precheck_by_token: {
         Args: {

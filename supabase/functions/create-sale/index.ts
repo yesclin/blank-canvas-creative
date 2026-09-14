@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { guardClinicWrite } from "../_shared/clinic-write-guard.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 
@@ -47,6 +48,10 @@ Deno.serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    // Bloqueio de escrita para clínicas em atraso/bloqueadas/canceladas
+    const writeBlocked = await guardClinicWrite(supabase, profile.clinic_id, corsHeaders);
+    if (writeBlocked) return writeBlocked;
 
     const payload = await req.json();
 
