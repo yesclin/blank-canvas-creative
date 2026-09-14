@@ -63,6 +63,14 @@ Deno.serve(async (req) => {
       });
     }
 
+    const clinicWrite = await checkClinicCanWrite(supabaseAdmin, clinic_id);
+    if (!clinicWrite.allowed) {
+      return new Response(
+        JSON.stringify({ error: CLINIC_WRITE_BLOCKED_MESSAGE, code: "CLINIC_WRITE_BLOCKED" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Execute reset using raw SQL to disable trigger temporarily
     const { error: resetError } = await supabaseAdmin.rpc("reset_anamnesis_templates", {
       p_clinic_id: clinic_id,

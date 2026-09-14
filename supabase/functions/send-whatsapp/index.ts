@@ -141,6 +141,14 @@ Deno.serve(async (req) => {
       );
     }
 
+    const clinicWrite = await checkClinicCanWrite(supabase, clinic_id);
+    if (!clinicWrite.allowed) {
+      return new Response(
+        JSON.stringify({ error: CLINIC_WRITE_BLOCKED_MESSAGE, code: "CLINIC_WRITE_BLOCKED" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const integration = await getIntegration(supabase, clinic_id);
 
     if (!integration) {
