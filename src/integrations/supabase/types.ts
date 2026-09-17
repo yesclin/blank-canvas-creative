@@ -12974,10 +12974,12 @@ export type Database = {
       professionals: {
         Row: {
           avatar_url: string | null
+          birth_date: string | null
           clinic_id: string
           color: string | null
           council: string | null
           council_state: string | null
+          cpf: string | null
           created_at: string
           display_name: string | null
           email: string | null
@@ -12995,10 +12997,12 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          birth_date?: string | null
           clinic_id: string
           color?: string | null
           council?: string | null
           council_state?: string | null
+          cpf?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -13016,10 +13020,12 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          birth_date?: string | null
           clinic_id?: string
           color?: string | null
           council?: string | null
           council_state?: string | null
+          cpf?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
