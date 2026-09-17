@@ -12638,6 +12638,77 @@ export type Database = {
           },
         ]
       }
+      professional_external_identities: {
+        Row: {
+          clinic_id: string
+          created_at: string
+          created_by: string | null
+          external_prescriber_id: string | null
+          id: string
+          last_error_code: string | null
+          last_synced_at: string | null
+          professional_id: string
+          provider: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          clinic_id: string
+          created_at?: string
+          created_by?: string | null
+          external_prescriber_id?: string | null
+          id?: string
+          last_error_code?: string | null
+          last_synced_at?: string | null
+          professional_id: string
+          provider: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          clinic_id?: string
+          created_at?: string
+          created_by?: string | null
+          external_prescriber_id?: string | null
+          id?: string
+          last_error_code?: string | null
+          last_synced_at?: string | null
+          professional_id?: string
+          provider?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_external_identities_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinic_effective_features"
+            referencedColumns: ["clinic_id"]
+          },
+          {
+            foreignKeyName: "professional_external_identities_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_external_identities_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "public_clinic_booking"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_external_identities_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professional_payouts: {
         Row: {
           clinic_id: string
@@ -16659,6 +16730,10 @@ export type Database = {
       cleanup_rate_limit_counters: { Args: never; Returns: number }
       clinic_can_mutate: { Args: { _clinic_id: string }; Returns: boolean }
       clinic_can_write: { Args: { _clinic_id: string }; Returns: boolean }
+      clinic_integration_enabled: {
+        Args: { _clinic_id: string; _feature_key: string }
+        Returns: boolean
+      }
       clinic_specialty_summary: { Args: { _clinic_id: string }; Returns: Json }
       complete_teleconsulta_precheck_by_token: {
         Args: {
