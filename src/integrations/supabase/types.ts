@@ -12715,6 +12715,65 @@ export type Database = {
           },
         ]
       }
+      professional_private_data: {
+        Row: {
+          birth_date: string | null
+          clinic_id: string
+          cpf: string | null
+          created_at: string
+          id: string
+          professional_id: string
+          updated_at: string
+        }
+        Insert: {
+          birth_date?: string | null
+          clinic_id: string
+          cpf?: string | null
+          created_at?: string
+          id?: string
+          professional_id: string
+          updated_at?: string
+        }
+        Update: {
+          birth_date?: string | null
+          clinic_id?: string
+          cpf?: string | null
+          created_at?: string
+          id?: string
+          professional_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_private_data_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinic_effective_features"
+            referencedColumns: ["clinic_id"]
+          },
+          {
+            foreignKeyName: "professional_private_data_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_private_data_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "public_clinic_booking"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_private_data_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: true
+            referencedRelation: "professionals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professional_schedule_config: {
         Row: {
           clinic_id: string
@@ -12974,12 +13033,10 @@ export type Database = {
       professionals: {
         Row: {
           avatar_url: string | null
-          birth_date: string | null
           clinic_id: string
           color: string | null
           council: string | null
           council_state: string | null
-          cpf: string | null
           created_at: string
           display_name: string | null
           email: string | null
@@ -12997,12 +13054,10 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
-          birth_date?: string | null
           clinic_id: string
           color?: string | null
           council?: string | null
           council_state?: string | null
-          cpf?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -13020,12 +13075,10 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
-          birth_date?: string | null
           clinic_id?: string
           color?: string | null
           council?: string | null
           council_state?: string | null
-          cpf?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
