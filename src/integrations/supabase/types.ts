@@ -13117,6 +13117,8 @@ export type Database = {
           is_technical_responsible: boolean
           phone: string | null
           primary_specialty_id: string | null
+          professional_type: string | null
+          provides_care: boolean
           registration_number: string | null
           rqe: string | null
           specialty_id: string | null
@@ -13138,6 +13140,8 @@ export type Database = {
           is_technical_responsible?: boolean
           phone?: string | null
           primary_specialty_id?: string | null
+          professional_type?: string | null
+          provides_care?: boolean
           registration_number?: string | null
           rqe?: string | null
           specialty_id?: string | null
@@ -13159,6 +13163,8 @@ export type Database = {
           is_technical_responsible?: boolean
           phone?: string | null
           primary_specialty_id?: string | null
+          professional_type?: string | null
+          provides_care?: boolean
           registration_number?: string | null
           rqe?: string | null
           specialty_id?: string | null

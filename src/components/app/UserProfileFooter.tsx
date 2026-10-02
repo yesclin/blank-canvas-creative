@@ -212,6 +212,11 @@ export function UserProfileFooter() {
               <span>Meu Perfil</span>
             </DropdownMenuItem>
 
+            <DropdownMenuItem onClick={() => navigate("/app/meu-cadastro-profissional")} className="cursor-pointer">
+              <UserCog className="mr-2 h-4 w-4" />
+              <span>Meu cadastro profissional</span>
+            </DropdownMenuItem>
+
             {canSwitchView && !isImpersonating && (
               <DropdownMenuItem
                 onClick={() => setShowRoleSwitcher(true)}

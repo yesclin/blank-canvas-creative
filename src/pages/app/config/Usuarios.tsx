@@ -55,7 +55,7 @@ const deliveryStatusMeta: Record<DeliveryStatus, { label: string; className: str
   cancelled:    { label: "Cancelado",      className: "bg-muted text-muted-foreground border-border",         Icon: XCircle },
 };
 import {
-  UserTypeSelector, UserType, ProfessionalFields, ProfessionalColorField,
+  UserTypeSelector, UserType, ProfessionalFields, ProfessionalColorField, ProfessionalProfileEditor,
   GranularPermissions, getDefaultPermissions, ModuleAction,
 } from "@/components/config/users";
 
@@ -114,6 +114,7 @@ export default function ConfigUsuarios() {
   const [editProfessional, setEditProfessional] = useState<{ id: string; color: string | null } | null>(null);
   const [editColor, setEditColor] = useState<string | null>(null);
   const [isLoadingProfessional, setIsLoadingProfessional] = useState(false);
+  const [profileEditorId, setProfileEditorId] = useState<string | null>(null);
   const [resetUser, setResetUser] = useState<ClinicUser | null>(null);
   const [isSendingReset, setIsSendingReset] = useState(false);
   const [newUserForm, setNewUserForm] = useState<NewUserFormState>(initialFormState);
@@ -1005,6 +1006,23 @@ export default function ConfigUsuarios() {
         </TabsContent>
       </Tabs>
 
+      <Dialog open={!!profileEditorId} onOpenChange={(o) => !o && setProfileEditorId(null)}>
+        <DialogContent className="sm:max-w-[640px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Cadastro profissional</DialogTitle>
+            <DialogDescription>Dados de atendimento, conselho e dados privados.</DialogDescription>
+          </DialogHeader>
+          {profileEditorId && clinicId && (
+            <ProfessionalProfileEditor
+              professionalId={profileEditorId}
+              clinicId={clinicId}
+              mode="admin"
+              onSaved={() => { setProfileEditorId(null); refetch(); }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
       {/* Edit User Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[450px]">
@@ -1074,6 +1092,11 @@ export default function ConfigUsuarios() {
                   onChange={setEditColor}
                   disabled={isSavingEdit || !canManageUsers}
                 />
+                {canManageUsers && (
+                  <Button variant="outline" size="sm" className="w-fit" onClick={() => setProfileEditorId(editProfessional.id)}>
+                    Editar cadastro profissional completo
+                  </Button>
+                )}
               </>
             )}
           </div>

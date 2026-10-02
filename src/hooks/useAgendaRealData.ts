@@ -44,6 +44,7 @@ export function useProfessionals(clinicId?: string | null) {
           `)
           .eq("clinic_id", clinicId!)
           .eq("is_active", true)
+          .eq("provides_care", true)
           .order("full_name"),
         fetchClinicSpecialtyAliases(clinicId),
       ]);
