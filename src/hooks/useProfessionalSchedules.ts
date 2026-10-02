@@ -62,6 +62,7 @@ export function useProfessionalSchedules() {
         `)
         .eq("clinic_id", profile.clinic_id)
         .eq("is_active", true)
+        .eq("provides_care", true)
         .order("full_name");
 
       if (profError) {

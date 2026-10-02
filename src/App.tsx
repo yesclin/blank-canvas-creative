@@ -63,6 +63,7 @@ const Agenda = lazyWithTimeout(() => import("./pages/app/Agenda"), "Agenda");
 const Prontuario = lazyWithTimeout(() => import("./pages/app/Prontuario"), "Prontuario");
 const Pacientes = lazyWithTimeout(() => import("./pages/app/Pacientes"), "Pacientes");
 const Convenios = lazyWithTimeout(() => import("./pages/app/gestao/Convenios"), "Convenios");
+const MeuCadastroProfissional = lazyWithTimeout(() => import("./pages/app/MeuCadastroProfissional"), "MeuCadastroProfissional");
 const MeuFinanceiro = lazyWithTimeout(() => import("./pages/app/MeuFinanceiro"), "MeuFinanceiro");
 const Atendimento = lazyWithTimeout(() => import("./pages/app/Atendimento"), "Atendimento");
 const VerAtendimento = lazyWithTimeout(() => import("./pages/app/VerAtendimento"), "VerAtendimento");
@@ -422,6 +423,7 @@ function AppRouter() {
                       <Route path="prontuario/:patientId" element={moduleRoute(<ProtectedRoute module="prontuario"><Prontuario /></ProtectedRoute>, "Prontuário")} />
                       <Route path="pacientes" element={moduleRoute(<ProtectedRoute module="pacientes"><Pacientes /></ProtectedRoute>, "Pacientes")} />
                       <Route path="gestao/convenios" element={moduleRoute(<ProtectedRoute module="convenios"><ProtectedFeatureRoute feature="feature_insurances"><Convenios /></ProtectedFeatureRoute></ProtectedRoute>, "Convênios")} />
+                      <Route path="meu-cadastro-profissional" element={moduleRoute(<MeuCadastroProfissional />, "Meu Cadastro Profissional")} />
                       <Route path="meu-financeiro" element={moduleRoute(<ProtectedRoute module="meu_financeiro"><MeuFinanceiro /></ProtectedRoute>, "Meu Financeiro")} />
                       <Route path="atendimento" element={moduleRoute(<ProtectedRoute module="prontuario"><Atendimento /></ProtectedRoute>, "Atendimento")} />
                       <Route path="atendimento/:appointmentId" element={moduleRoute(<ProtectedRoute module="prontuario"><VerAtendimento /></ProtectedRoute>, "Ver Atendimento")} />

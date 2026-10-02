@@ -8,3 +8,4 @@ export {
   type ModuleAction,
   type ModulePermissionConfig,
 } from "./GranularPermissions";
+export { ProfessionalProfileEditor } from "./ProfessionalProfileEditor";
