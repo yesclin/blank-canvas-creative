@@ -122,6 +122,7 @@ export function OnboardingWizard() {
           )}
           {currentStep === 3 && (
             <ProfessionalsStep
+              clinicId={clinicId}
               onNext={() => updateStep(4)}
               onBack={() => updateStep(2)}
             />
