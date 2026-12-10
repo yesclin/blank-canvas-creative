@@ -46,3 +46,8 @@
 - Cancelamento de venda/cobrança que só muda status não representa devolução de dinheiro e não remove movimento; cancel_sale_transaction não gera transação oposta e permanece exceção de estorno. O fluxo useReverseTransaction cria a transação oposta e alimenta o caixa, mas sua atualização posterior do original continua em chamada separada.
 - Não houve recomposição de pagamentos históricos nem alteração de caixas fechados. Reconciliação validada para novos pagamentos vinculados, somando abertura + receitas - despesas e movimentos manuais separadamente.
 - Tela autenticada de recebimento/caixa não conferida com sessão real: o Supabase externo não permite emitir sessão de teste; testes da aplicação usam respostas simuladas. 96 alertas de segurança anteriores às migrations permanecem fora do escopo.
+
+# P0-8 — Sinais de caixa
+- [x] Centralizar sinais e cálculo de entradas/saídas/saldo; dashboard, aba, subtotais por forma e detalhes usam a mesma fonte.
+- [ ] Testar cada tipo e igualdade dos saldos com os mesmos movimentos; não publicar.
+- Escopo somente frontend: sem alterar banco, recebimentos ou movimentos históricos; cálculos de estoque não são movimentos de caixa.

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, format } from "date-fns";
 import { isRevenue, isExpense } from "@/utils/financeEnumMapper";
+import { summarizeCashMovements } from "@/lib/cashMovementSign";
 
 export type DashboardPeriod = "today" | "week" | "month" | "year" | "custom";
 
@@ -122,13 +123,10 @@ export function useFinanceDashboard(filters: FinanceDashboardFilters) {
           const ids = cregs.map(c => c.id);
           const { data: movs } = await supabase.from("cash_movements")
             .select("cash_register_id,amount,movement_type").in("cash_register_id", ids);
-          const balances: Record<string, number> = {};
-          cregs.forEach(c => balances[c.id] = Number(c.opening_amount || 0));
-          (movs ?? []).forEach(m => {
-            const sign = m.movement_type === "sangria" || m.movement_type === "saida" ? -1 : 1;
-            balances[m.cash_register_id] = (balances[m.cash_register_id] || 0) + sign * Number(m.amount || 0);
-          });
-          cashCurrent = Object.values(balances).reduce((a, b) => a + b, 0);
+          cashCurrent = cregs.reduce((total, register) => total + summarizeCashMovements(
+            register.opening_amount,
+            (movs ?? []).filter(m => m.cash_register_id === register.id),
+          ).expected, 0);
         }
       } catch { /* tables may not yet be granted; ignore */ }
 

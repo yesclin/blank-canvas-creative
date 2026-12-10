@@ -17,16 +17,13 @@ import {
 } from "@/hooks/finance/useCashRegister";
 import { usePermissions } from "@/hooks/usePermissions";
 import { format } from "date-fns";
+import { signedCashMovementAmount, summarizeCashMovements } from "@/lib/cashMovementSign";
 
 const fmt = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
 
 const movLabels: Record<string, string> = {
   recebimento: "Recebimento", sangria: "Sangria", suprimento: "Suprimento",
   despesa: "Despesa rápida", ajuste: "Ajuste", pagamento: "Pagamento",
-};
-const movSign: Record<string, 1 | -1> = {
-  recebimento: 1, suprimento: 1, pagamento: 1,
-  sangria: -1, despesa: -1, ajuste: 1, // ajuste can be positive by default; UI allows negative via signed amount
 };
 
 export function CashRegisterTab() {
@@ -59,20 +56,15 @@ export function CashRegisterTab() {
   const { data: detailMovs = [] } = useCashMovements(detailReg?.id);
 
   const summary = useMemo(() => {
-    let entradas = 0, saidas = 0;
     const byMethod: Record<string, { name: string; total: number }> = {};
     for (const m of movements as any[]) {
-      const sign = movSign[m.movement_type] ?? 1;
-      const v = Number(m.amount || 0) * sign;
-      if (v >= 0) entradas += v; else saidas += -v;
+      const v = signedCashMovementAmount(m);
       const key = m.payment_methods?.id ?? "sem-forma";
       const name = m.payment_methods?.name ?? "Sem forma";
       byMethod[key] = byMethod[key] ?? { name, total: 0 };
       byMethod[key].total += v;
     }
-    const opening = Number(openReg?.opening_amount || 0);
-    const expected = opening + entradas - saidas;
-    return { entradas, saidas, opening, expected, byMethod };
+    return { ...summarizeCashMovements(openReg?.opening_amount ?? 0, movements), byMethod };
   }, [movements, openReg]);
 
   const submitOpen = async () => {
@@ -211,8 +203,7 @@ export function CashRegisterTab() {
                   <TableHeader><TableRow><TableHead>Hora</TableHead><TableHead>Tipo</TableHead><TableHead>Descrição</TableHead><TableHead>Forma</TableHead><TableHead className="text-right">Valor</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {(movements as any[]).map(m => {
-                      const sign = movSign[m.movement_type] ?? 1;
-                      const v = Number(m.amount) * sign;
+                      const v = signedCashMovementAmount(m);
                       return (
                         <TableRow key={m.id}>
                           <TableCell className="text-xs">{format(new Date(m.performed_at), "HH:mm")}</TableCell>
@@ -335,7 +326,7 @@ export function CashRegisterTab() {
                           <TableCell className="text-xs">{format(new Date(m.performed_at), "HH:mm")}</TableCell>
                           <TableCell>{movLabels[m.movement_type] ?? m.movement_type}</TableCell>
                           <TableCell className="text-xs">{m.description ?? "-"}</TableCell>
-                          <TableCell className="text-right">{fmt(Number(m.amount) * (movSign[m.movement_type] ?? 1))}</TableCell>
+                          <TableCell className="text-right">{fmt(signedCashMovementAmount(m))}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
