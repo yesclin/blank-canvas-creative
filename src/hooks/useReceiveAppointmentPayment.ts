@@ -28,120 +28,24 @@ export function useReceiveAppointmentPayment() {
 
   return useMutation({
     mutationFn: async (input: ReceivePaymentInput) => {
-      const {
-        appointmentId,
-        clinicId,
-        patientId,
-        professionalId,
-        patientName,
-        appointmentType,
-        amountExpected,
-        amountReceivedBefore,
-        amountToReceive,
-        paymentMethodId,
-        paymentMethodCode,
-        transactionDate,
-        notes,
-        createFinanceTransaction,
-        installments = 1,
-        authorizationCode,
-        dueDate,
-      } = input;
-
+      const { appointmentId, amountToReceive, paymentMethodId, installments = 1 } = input;
       if (amountToReceive <= 0) throw new Error("Valor deve ser maior que zero");
       if (!paymentMethodId) throw new Error("Forma de pagamento obrigatória");
 
-      // Fase 4 — validações do procedimento (valor mínimo, desconto, parcelamento, gratuito)
       const amtCheck = await validateChargeAmount(appointmentId, amountToReceive);
       if (!amtCheck.ok) throw new Error(amtCheck.reason || "Valor não permitido pelo procedimento");
       const instCheck = await validateInstallments(appointmentId, installments);
       if (!instCheck.ok) throw new Error(instCheck.reason || "Parcelamento não permitido");
 
-      const newAmountReceived = amountReceivedBefore + amountToReceive;
-      const newAmountDue = Math.max(amountExpected - newAmountReceived, 0);
-
-      let newPaymentStatus: string;
-      if (amountExpected > 0 && newAmountReceived >= amountExpected) {
-        newPaymentStatus = "pago";
-      } else if (newAmountReceived > 0 && newAmountReceived < amountExpected) {
-        newPaymentStatus = "parcial";
-      } else if (amountExpected === 0 && amountToReceive > 0) {
-        newPaymentStatus = "pago";
-      } else {
-        newPaymentStatus = "parcial";
-      }
-
-      const newHasPending = newAmountDue > 0;
-      const { data: { user } } = await supabase.auth.getUser();
-
-      // 1. Update appointment
-      const { error: aptError } = await supabase
-        .from("appointments")
-        .update({
-          amount_received: newAmountReceived,
-          amount_due: newAmountDue,
-          payment_status: newPaymentStatus,
-          has_pending_payment: newHasPending,
-          payment_method_id: paymentMethodId,
-        })
-        .eq("id", appointmentId);
-
-      if (aptError) throw new Error(`Erro ao atualizar agendamento: ${aptError.message}`);
-
-      // 2. Create finance transaction (if requested)
-      let financeTransactionId: string | null = null;
-      if (createFinanceTransaction) {
-        const origin = appointmentType === "procedimento" ? "procedimento" : "consulta";
-        const description = `Recebimento do agendamento - ${patientName}`;
-
-        const { data: txData, error: txError } = await supabase
-          .from("finance_transactions")
-          .insert({
-            clinic_id: clinicId,
-            appointment_id: appointmentId,
-            patient_id: patientId,
-            professional_id: professionalId,
-            type: "receita" as any,
-            description,
-            amount: amountToReceive,
-            payment_method: paymentMethodCode,
-            payment_method_id: paymentMethodId,
-            origin,
-            transaction_date: transactionDate,
-            notes: notes || null,
-            status: "pago" as any,
-            paid_at: new Date().toISOString(),
-            created_by: user?.id || null,
-          })
-          .select("id")
-          .single();
-
-        if (txError) throw new Error(`Erro ao criar transação financeira: ${txError.message}`);
-        financeTransactionId = txData?.id || null;
-      }
-
-      // 3. Create appointment_payment record
-      const { error: apError } = await supabase
-        .from("appointment_payments")
-        .insert({
-          clinic_id: clinicId,
-          appointment_id: appointmentId,
-          patient_id: patientId,
-          professional_id: professionalId,
-          payment_method_id: paymentMethodId,
-          finance_transaction_id: financeTransactionId,
-          received_amount: amountToReceive,
-          received_at: new Date().toISOString(),
-          received_by: user?.id || null,
-          installments,
-          installment_number: 1,
-          authorization_code: authorizationCode || null,
-          due_date: dueDate || null,
-          notes: notes || null,
-          status: "received",
-        });
-
-      if (apError) throw new Error(`Erro ao registrar pagamento: ${apError.message}`);
+      // Agendamento, lançamento financeiro e caixa são gravados na mesma transação.
+      const { data, error } = await supabase.rpc("receive_appointment_payment", { p_input: { ...input } });
+      if (error) throw new Error(error.message);
+      const result = data as {
+        newPaymentStatus: string; newAmountReceived: number; newAmountDue: number;
+        financeTransactionId: string | null;
+      } | null;
+      if (!result) throw new Error("Não foi possível confirmar o recebimento.");
+      const { newPaymentStatus, newAmountReceived, newAmountDue, financeTransactionId } = result;
 
       // Fase 4 — comissão on_payment (idempotente)
       try {
@@ -162,6 +66,7 @@ export function useReceiveAppointmentPayment() {
       queryClient.invalidateQueries({ queryKey: ["finance-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["appointment-payments"] });
+      queryClient.invalidateQueries({ queryKey: ["finance", "cash"] });
       toast.success("Pagamento registrado com sucesso");
     },
     onError: (error: Error) => {

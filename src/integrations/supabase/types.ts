@@ -17477,6 +17477,7 @@ export type Database = {
         }
         Returns: Json
       }
+      receive_appointment_payment: { Args: { p_input: Json }; Returns: Json }
       refund_commission: {
         Args: { _id: string; _reason: string }
         Returns: undefined

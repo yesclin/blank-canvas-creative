@@ -15,6 +15,7 @@ function invalidate(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ["finance-transactions"] });
   qc.invalidateQueries({ queryKey: ["finance-stats"] });
   qc.invalidateQueries({ queryKey: ["finance-dashboard"] });
+  qc.invalidateQueries({ queryKey: ["finance", "cash"] });
 }
 
 /** Total or partial write-down (baixa) */

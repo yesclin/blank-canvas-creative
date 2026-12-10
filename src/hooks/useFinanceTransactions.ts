@@ -178,6 +178,7 @@ export function useCreateTransaction() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["finance-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["finance-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["finance", "cash"] });
       toast.success("Transação registrada com sucesso!");
     },
     onError: (error: Error) => {
@@ -223,6 +224,7 @@ export function useUpdateTransaction() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["finance-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["finance-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["finance", "cash"] });
       toast.success("Transação atualizada!");
     },
     onError: (error: Error) => {
@@ -255,6 +257,7 @@ export function useMarkTransactionPaid() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["finance-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["finance-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["finance", "cash"] });
       toast.success("Transação marcada como paga!");
     },
     onError: (error: Error) => {
@@ -280,6 +283,7 @@ export function useDeleteTransaction() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["finance-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["finance-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["finance", "cash"] });
       toast.success("Transação excluída!");
     },
     onError: (error: Error) => {
