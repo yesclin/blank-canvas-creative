@@ -15,6 +15,8 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useClinicData } from '@/hooks/useClinicData';
 import { useMemo } from 'react';
+import { useEsteticaAnamnesisRecords } from './useEsteticaAnamnesisRecords';
+import { mergeEsteticaAnamnesisSources } from './esteticaAnamnesisReadModel';
 
 export type TimelineEventType = 
   | 'anamnese'
@@ -43,10 +45,11 @@ export interface TimelineEvent {
 
 export function useTimelineEsteticaData(patientId: string | null) {
   const { clinic } = useClinicData();
+  const anamnesisQuery = useEsteticaAnamnesisRecords(patientId, clinic?.id || null);
 
   // Fetch clinical evolutions (anamnese, avaliacao, evolucao)
   const { data: evolutions = [], isLoading: loadingEvolutions } = useQuery({
-    queryKey: ['timeline-evolutions', patientId],
+    queryKey: ['timeline-evolutions', patientId, clinic?.id],
     queryFn: async () => {
       if (!patientId || !clinic?.id) return [];
 
@@ -54,6 +57,8 @@ export function useTimelineEsteticaData(patientId: string | null) {
         .from('clinical_evolutions')
         .select(`
           id,
+          clinic_id,
+          patient_id,
           evolution_type,
           content,
           status,
@@ -205,7 +210,7 @@ export function useTimelineEsteticaData(patientId: string | null) {
     const events: TimelineEvent[] = [];
 
     // Clinical Evolutions
-    evolutions.forEach((ev: any) => {
+    mergeEsteticaAnamnesisSources(evolutions, anamnesisQuery.data || []).forEach((ev) => {
       const content = ev.content as Record<string, any> || {};
       let type: TimelineEventType = 'evolucao';
       let title = 'Evolução Estética';
@@ -221,13 +226,13 @@ export function useTimelineEsteticaData(patientId: string | null) {
       events.push({
         id: ev.id,
         type,
-        title,
+        title: ev.title || title,
         subtitle: content.procedimento_realizado || content.queixa_principal || undefined,
         date: ev.created_at,
         status: ev.status,
         professionalName: ev.professionals?.full_name,
         appointmentId: ev.appointment_id,
-        metadata: content,
+        metadata: { ...content, source: ev.source },
       });
     });
 
@@ -344,7 +349,7 @@ export function useTimelineEsteticaData(patientId: string | null) {
 
     // Sort by date descending
     return events.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [evolutions, facialMaps, products, consents, beforeAfter, alerts, procedures]);
+  }, [evolutions, anamnesisQuery.data, facialMaps, products, consents, beforeAfter, alerts, procedures]);
 
   // Group events by date
   const groupedByDate = useMemo(() => {
@@ -387,9 +392,10 @@ export function useTimelineEsteticaData(patientId: string | null) {
     return timelineEvents.filter((e) => e.appointmentId === appointmentId);
   };
 
-  const isLoading = loadingEvolutions || loadingMaps || loadingProducts || loadingConsents || loadingBeforeAfter || loadingAlerts || loadingProcedures;
+  const isLoading = anamnesisQuery.isLoading || loadingEvolutions || loadingMaps || loadingProducts || loadingConsents || loadingBeforeAfter || loadingAlerts || loadingProcedures;
 
   return {
+    error: anamnesisQuery.error,
     events: timelineEvents,
     groupedByDate,
     groupedByMonth,

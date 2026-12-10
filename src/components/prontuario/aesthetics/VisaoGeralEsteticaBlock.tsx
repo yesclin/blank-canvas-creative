@@ -231,6 +231,19 @@ export function VisaoGeralEsteticaBlock({
       {/* Grid de Módulos */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         
+        <ModuleCard title="Anamnese / Avaliação" icon={ClipboardList} moduleKey="anamnese"
+          onNavigate={onNavigateToModule} hasData={!!summary.ultima_anamnese}>
+          {summary.ultima_anamnese && (
+            <div className="space-y-1">
+              <p className="font-semibold">{summary.ultima_anamnese.title}</p>
+              <p className="text-sm text-muted-foreground">{format(new Date(summary.ultima_anamnese.date), 'dd/MM/yyyy', { locale: ptBR })}</p>
+              {summary.ultima_anamnese.queixa_principal && <p className="text-sm">{summary.ultima_anamnese.queixa_principal}</p>}
+              <Badge variant="outline">{summary.ultima_anamnese.source === 'anamnesis_records' ? 'Atual' : 'Legado'}</Badge>
+              <p className="text-xs text-muted-foreground">{summary.total_anamneses} registro(s)</p>
+            </div>
+          )}
+        </ModuleCard>
+
         {/* Total de Procedimentos */}
         <ModuleCard
           title="Procedimentos Realizados"

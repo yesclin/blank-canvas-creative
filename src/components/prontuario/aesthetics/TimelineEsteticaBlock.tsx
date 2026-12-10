@@ -151,13 +151,13 @@ function TimelineEventCard({ event, expanded, onToggle }: {
               <Badge variant="secondary" className="text-xs">
                 {config.label}
               </Badge>
-              {event.status === 'signed' && (
+              {['signed', 'assinado'].includes(event.status || '') && (
                 <Badge variant="outline" className="text-xs gap-1 text-primary">
                   <CheckCircle2 className="h-3 w-3" />
                   Assinado
                 </Badge>
               )}
-              {event.status === 'draft' && (
+              {['draft', 'rascunho'].includes(event.status || '') && (
                 <Badge variant="outline" className="text-xs text-muted-foreground">
                   Rascunho
                 </Badge>
@@ -188,6 +188,13 @@ function TimelineEventCard({ event, expanded, onToggle }: {
                   <p className="text-sm text-muted-foreground">{event.description}</p>
                 )}
                 
+                {['anamnese', 'avaliacao'].includes(event.type) && (
+                  <div className="space-y-1 text-sm">
+                    {Object.entries(event.metadata).filter(([key]) => key !== 'source').map(([key, value]) => (
+                      <p key={key}><span className="text-muted-foreground">{key.replace(/_/g, ' ')}: </span>{typeof value === 'object' ? JSON.stringify(value) : String(value ?? '')}</p>
+                    ))}
+                  </div>
+                )}
                 {/* Type-specific details */}
                 {event.type === 'produto' && (
                   <div className="grid grid-cols-2 gap-2 text-xs">

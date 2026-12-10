@@ -5,6 +5,7 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useClinicData } from '@/hooks/useClinicData';
 import { toast } from 'sonner';
@@ -54,6 +55,7 @@ export function useDynamicAnamneseEstetica({
   skipFetch = false,
 }: UseDynamicAnamneseParams) {
   const { clinic } = useClinicData();
+  const queryClient = useQueryClient();
   const [record, setRecord] = useState<DynamicAnamneseRecord | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -193,13 +195,14 @@ export function useDynamicAnamneseEstetica({
         });
         toast.success('Anamnese criada');
       }
+      queryClient.invalidateQueries({ queryKey: ['anamnesis-records'] });
     } catch (err) {
       console.error('Error saving dynamic anamnese:', err);
       toast.error('Erro ao salvar anamnese');
     } finally {
       setSaving(false);
     }
-  }, [patientId, clinic?.id, templateId, templateVersionId, specialtyId, appointmentId, record, fields]);
+  }, [patientId, clinic?.id, templateId, templateVersionId, specialtyId, appointmentId, record, fields, queryClient]);
 
   return {
     record,

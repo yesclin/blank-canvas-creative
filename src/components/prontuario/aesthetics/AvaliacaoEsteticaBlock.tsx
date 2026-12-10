@@ -52,8 +52,10 @@ export function AvaliacaoEsteticaBlock({
   patientId,
   clinicId,
   appointmentId,
-  canEdit = false,
+  canEdit: _requestedCanEdit = false,
 }: AvaliacaoEsteticaBlockProps) {
+  // The legacy form is retained for consultation, never for new writes.
+  const canEdit = false;
   const { 
     current, 
     loading, 
@@ -114,6 +116,7 @@ export function AvaliacaoEsteticaBlock({
 
   return (
     <div className="space-y-4">
+      <p role="status" className="text-sm text-muted-foreground">Avaliação legada — somente consulta. Novas avaliações devem ser registradas na aba Anamnese.</p>
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-3">

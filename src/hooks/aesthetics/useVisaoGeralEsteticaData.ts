@@ -7,6 +7,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useEsteticaAnamnesisRecords } from './useEsteticaAnamnesisRecords';
+import { mergeEsteticaAnamnesisSources, summarizeEsteticaAnamneses, type EsteticaClinicalReadRow } from './esteticaAnamnesisReadModel';
 
 // Status do tratamento estético
 export const STATUS_TRATAMENTO_ESTETICA: Record<string, string> = {
@@ -41,6 +43,8 @@ export interface ProcedimentoResumo {
 }
 
 export interface EsteticaSummaryData {
+  total_anamneses: number;
+  ultima_anamnese: ReturnType<typeof summarizeEsteticaAnamneses>['ultima_anamnese'];
   // Procedimentos
   total_procedimentos: number;
   procedimentos_por_tipo: ProcedimentoResumo[];
@@ -160,6 +164,7 @@ function uniqueById<T extends Record<string, any>>(rows: T[]) {
 }
 
 export function useVisaoGeralEsteticaData({ patientId, clinicId }: UseVisaoGeralEsteticaDataParams) {
+  const anamnesisQuery = useEsteticaAnamnesisRecords(patientId, clinicId);
   // Buscar dados do paciente
   const patientQuery = useQuery({
     queryKey: ['estetica-patient', patientId, clinicId],
@@ -185,7 +190,7 @@ export function useVisaoGeralEsteticaData({ patientId, clinicId }: UseVisaoGeral
   // Buscar resumo consolidado
   const summaryQuery = useQuery({
     queryKey: ['prontuario-overview', patientId, clinicId],
-    queryFn: async (): Promise<EsteticaSummaryData> => {
+    queryFn: async (): Promise<EsteticaSummaryData & { clinicalRows?: EsteticaClinicalReadRow[] }> => {
       if (!patientId || !clinicId) {
         return getEmptySummary();
       }
@@ -208,7 +213,7 @@ export function useVisaoGeralEsteticaData({ patientId, clinicId }: UseVisaoGeral
           .not('procedure_id', 'is', null)),
         safeOverviewQuery('clinical_evolutions', supabase
           .from('clinical_evolutions')
-          .select('id, content, created_at, updated_at')
+          .select('id, clinic_id, patient_id, professional_id, appointment_id, evolution_type, status, content, created_at, updated_at')
           .eq('patient_id', patientId)
           .eq('clinic_id', clinicId)
           .order('created_at', { ascending: false })
@@ -367,7 +372,9 @@ export function useVisaoGeralEsteticaData({ patientId, clinicId }: UseVisaoGeral
         }
       }
 
-      const result: EsteticaSummaryData = {
+      const result: EsteticaSummaryData & { clinicalRows: EsteticaClinicalReadRow[] } = {
+        ...summarizeEsteticaAnamneses((evolutionsResult.data || []) as EsteticaClinicalReadRow[]),
+        clinicalRows: (evolutionsResult.data || []) as EsteticaClinicalReadRow[],
         total_procedimentos: totalProcedimentos,
         procedimentos_por_tipo: procedimentosResumo,
         ultimo_procedimento: ultimoProc ? {
@@ -438,8 +445,15 @@ export function useVisaoGeralEsteticaData({ patientId, clinicId }: UseVisaoGeral
   // "Alertas Clínicos" summary card always matches the rendered list.
   const summaryData = summaryQuery.data || getEmptySummary();
   const alertsData = alertsQuery.data || [];
+  const clinicalRows = mergeEsteticaAnamnesisSources(summaryQuery.data?.clinicalRows || [], anamnesisQuery.data || []);
   const summaryWithLiveAlerts: EsteticaSummaryData = {
     ...summaryData,
+    ...summarizeEsteticaAnamneses(clinicalRows),
+    total_sessoes: clinicalRows.length,
+    ultima_sessao: clinicalRows[0]?.created_at || null,
+    dias_desde_ultima_sessao: clinicalRows[0]
+      ? Math.ceil(Math.abs(Date.now() - Date.parse(clinicalRows[0].created_at)) / (1000 * 60 * 60 * 24))
+      : null,
     total_alertas: Math.max(summaryData.total_alertas, alertsData.length),
   };
 
@@ -447,8 +461,8 @@ export function useVisaoGeralEsteticaData({ patientId, clinicId }: UseVisaoGeral
     patient: patientQuery.data || null,
     summary: summaryWithLiveAlerts,
     alerts: alertsData,
-    loading: patientQuery.isLoading || summaryQuery.isLoading || alertsQuery.isLoading,
-    error: patientQuery.error || summaryQuery.error || alertsQuery.error,
+    loading: patientQuery.isLoading || summaryQuery.isLoading || alertsQuery.isLoading || anamnesisQuery.isLoading,
+    error: patientQuery.error || summaryQuery.error || alertsQuery.error || anamnesisQuery.error,
   };
 }
 
@@ -468,6 +482,8 @@ function mapSeverity(severity: string): 'critical' | 'warning' | 'info' {
 
 function getEmptySummary(): EsteticaSummaryData {
   return {
+    total_anamneses: 0,
+    ultima_anamnese: null,
     total_procedimentos: 0,
     procedimentos_por_tipo: [],
     ultimo_procedimento: null,

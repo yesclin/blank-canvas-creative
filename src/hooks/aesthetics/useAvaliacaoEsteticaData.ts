@@ -1,16 +1,14 @@
 /**
  * ESTÉTICA - Avaliação Estética Facial
  * 
- * Hook para gerenciar avaliação estética facial.
+ * Leitura apenas da avaliação estética facial legada.
  * Registra: avaliação facial geral, simetria, qualidade da pele,
  * flacidez, volume, linhas/rugas, observações técnicas.
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
-import type { Json } from '@/integrations/supabase/types';
-import { resolveSpecialtyIdBySlug } from '@/lib/specialtyIdResolver';
+import { rejectLegacyEsteticaWrite } from './esteticaAnamnesisReadModel';
 
 // Escalas de avaliação
 export const ESCALA_INTENSIDADE = [
@@ -114,9 +112,7 @@ interface UseAvaliacaoEsteticaDataParams {
 export function useAvaliacaoEsteticaData({ 
   patientId, 
   clinicId,
-  appointmentId,
 }: UseAvaliacaoEsteticaDataParams) {
-  const queryClient = useQueryClient();
 
   // Buscar avaliação atual (mais recente)
   const currentQuery = useQuery({
@@ -174,95 +170,14 @@ export function useAvaliacaoEsteticaData({
     enabled: !!patientId && !!clinicId,
   });
 
-  // Criar nova avaliação
-  const createMutation = useMutation({
-    mutationFn: async (data: AvaliacaoEsteticaContent) => {
-      if (!patientId || !clinicId) throw new Error('Dados obrigatórios ausentes');
-
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) throw new Error('Usuário não autenticado');
-
-      const { data: professional } = await supabase
-        .from('professionals')
-        .select('id')
-        .eq('user_id', userData.user.id)
-        .eq('clinic_id', clinicId)
-        .maybeSingle();
-
-      const professionalId = professional?.id || userData.user.id;
-
-      const { data: result, error } = await supabase
-        .from('clinical_evolutions')
-        .insert({
-          patient_id: patientId,
-          clinic_id: clinicId,
-          professional_id: professionalId,
-          appointment_id: appointmentId || null,
-          evolution_type: 'avaliacao_estetica',
-          specialty_id: await resolveSpecialtyIdBySlug(clinicId, 'estetica'),
-          content: data as unknown as Json,
-          status: 'draft',
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-      return result;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['avaliacao-estetica-current', patientId, clinicId] });
-      queryClient.invalidateQueries({ queryKey: ['avaliacao-estetica-history', patientId, clinicId] });
-      toast.success('Avaliação estética criada');
-    },
-    onError: (error) => {
-      console.error('Erro ao criar avaliação:', error);
-      toast.error('Erro ao criar avaliação estética');
-    },
-  });
-
-  // Atualizar avaliação existente
-  const updateMutation = useMutation({
-    mutationFn: async (data: AvaliacaoEsteticaContent) => {
-      const currentRecord = currentQuery.data;
-      if (!currentRecord) throw new Error('Nenhuma avaliação encontrada');
-
-      const { error } = await supabase
-        .from('clinical_evolutions')
-        .update({
-          content: data as unknown as Json,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', currentRecord.id);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['avaliacao-estetica-current', patientId, clinicId] });
-      queryClient.invalidateQueries({ queryKey: ['avaliacao-estetica-history', patientId, clinicId] });
-      toast.success('Avaliação estética atualizada');
-    },
-    onError: (error) => {
-      console.error('Erro ao atualizar avaliação:', error);
-      toast.error('Erro ao atualizar avaliação estética');
-    },
-  });
-
-  // Salvar (criar ou atualizar)
-  const save = async (data: AvaliacaoEsteticaContent) => {
-    if (currentQuery.data) {
-      return updateMutation.mutateAsync(data);
-    } else {
-      return createMutation.mutateAsync(data);
-    }
-  };
-
   return {
     current: currentQuery.data || null,
     history: historyQuery.data || [],
     loading: currentQuery.isLoading || historyQuery.isLoading,
     error: currentQuery.error || historyQuery.error,
-    save,
-    isSaving: createMutation.isPending || updateMutation.isPending,
+    save: rejectLegacyEsteticaWrite,
+    isReadOnly: true as const,
+    isSaving: false,
   };
 }
 
