@@ -19,3 +19,10 @@
 - [x] Documentar no ponto central a futura integração certificada sem alterar hash, auditoria ou campos técnicos de persistência; somente rótulos descritivos atualizados.
 - [x] Varredura sem nomenclatura incorreta no escopo; 154 testes passaram e build OK; validação pública conferida com resposta simulada em computador e celular; não publicar.
 - Telas autenticadas não verificadas com sessão real: o Supabase externo não permite emissão de sessão de teste.
+
+# P0-5 — Memed na interface de prescrições
+- [x] Ligar aptidão, sincronização e token da função segura ao botão de prescrição digital, somente em homologação e para clínicas habilitadas.
+- [x] Mostrar estados claros de carregamento, clínica não habilitada, cadastro incompleto e indisponibilidade; orientar na tela de Integrações.
+- [x] Corrigir somente a montagem da URL da API para não duplicar /v1 e o formato oficial da data do prescritor; preservar autenticação, rate limit, CORS, prescrição manual e assinatura.
+- [x] Testar disponibilidade, sequência de abertura, dados do paciente, URL e ausência de segredos no frontend; 178 testes frontend + 19 testes das funções passaram; build OK; não publicar nem implantar.
+- Validação com sessão real e emissão em homologação não executadas: o Supabase externo não permite emissão de sessão de teste e nenhuma credencial foi solicitada.

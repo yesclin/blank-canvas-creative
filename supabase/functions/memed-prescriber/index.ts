@@ -20,6 +20,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { enforceRateLimits, getClientIp } from "../_shared/rate-limit.ts";
 import { guardClinicWrite } from "../_shared/clinic-write-guard.ts";
+import { joinMemedApiPath } from "../_shared/memed-url.ts";
+import { formatMemedBirthDate } from "../_shared/memed-format.ts";
 
 type Action = "eligibility" | "link" | "sync" | "token";
 
@@ -100,7 +102,7 @@ async function memedFetch(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), MEMED_TIMEOUT_MS);
   const sep = path.includes("?") ? "&" : "?";
-  const url = `${config.baseUrl}${path}${sep}api-key=${encodeURIComponent(config.apiKey)}&secret-key=${encodeURIComponent(config.secretKey)}`;
+  const url = `${joinMemedApiPath(config.baseUrl, path)}${sep}api-key=${encodeURIComponent(config.apiKey)}&secret-key=${encodeURIComponent(config.secretKey)}`;
   try {
     const res = await fetch(url, {
       ...init,
@@ -345,7 +347,7 @@ Deno.serve(async (req) => {
           external_id: professionalId,
           nome,
           sobrenome,
-          data_nascimento: privateData!.birth_date,
+          data_nascimento: formatMemedBirthDate(privateData!.birth_date),
           cpf,
           board: {
             board_code: professional.council,

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   Dialog,
   DialogContent,
@@ -39,6 +41,9 @@ import {
   AlertTriangle,
   Trash2,
   Copy,
+  ExternalLink,
+  Loader2,
+  Info,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -50,6 +55,8 @@ import type {
   NewPrescricaoItem,
 } from '@/hooks/prontuario/clinica-geral/usePrescricoesData';
 import { generatePrescricaoPDF } from '@/lib/prescricaoPdfExport';
+import { useMemedPrescription, getMemedMissingFieldLabel } from '@/hooks/useMemedPrescription';
+import type { MemedPatient } from '@/lib/memedPrescription';
 
 export type { Prescricao, TipoReceita, StatusPrescricao, ViaAdministracao };
 
@@ -58,6 +65,8 @@ interface PrescricoesBlockProps {
   loading: boolean;
   saving: boolean;
   canEdit: boolean;
+  professionalId: string | null;
+  patient: MemedPatient | null;
   patientName?: string;
   clinicName?: string;
   clinicAddress?: string;
@@ -118,6 +127,8 @@ export function PrescricoesBlock({
   loading,
   saving,
   canEdit,
+  professionalId,
+  patient,
   patientName,
   clinicName,
   clinicAddress,
@@ -129,6 +140,7 @@ export function PrescricoesBlock({
   const [observacoes, setObservacoes] = useState('');
   const [validadeDias, setValidadeDias] = useState(30);
   const [itens, setItens] = useState<NewPrescricaoItem[]>([{ ...emptyItem }]);
+  const memed = useMemedPrescription({ professionalId, patient, enabled: canEdit });
 
   const handleAddItem = () => {
     setItens(prev => [...prev, { ...emptyItem }]);
@@ -229,6 +241,79 @@ export function PrescricoesBlock({
         </CardHeader>
 
         <CardContent>
+          {canEdit && professionalId && (
+            <section aria-label="Prescrição digital Memed" className="mb-5 rounded-lg border bg-muted/20 p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-semibold">Prescrição digital Memed</h3>
+                    <Badge variant="outline">Homologação</Badge>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    O módulo oficial é aberto com o paciente deste prontuário.
+                  </p>
+                </div>
+                {memed.availability?.status === 'ready' && (
+                  <Button size="sm" onClick={() => void memed.openPrescription()} disabled={memed.opening}>
+                    {memed.opening ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                    )}
+                    {memed.opening ? 'Abrindo...' : 'Abrir prescrição digital'}
+                  </Button>
+                )}
+              </div>
+
+              {memed.checking && (
+                <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Verificando disponibilidade para esta clínica...
+                </p>
+              )}
+
+              {memed.availability?.status === 'disabled' && (
+                <Alert className="mt-3">
+                  <Info className="h-4 w-4" />
+                  <AlertTitle>Prescrição digital ainda não disponível</AlertTitle>
+                  <AlertDescription>
+                    A Memed não foi habilitada para esta clínica. A prescrição manual continua disponível normalmente.
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {memed.availability?.status === 'incomplete' && (
+                <Alert className="mt-3">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>Complete seu cadastro profissional</AlertTitle>
+                  <AlertDescription>
+                    <p>
+                      Para usar a Memed, complete: {memed.availability.missingFields.map(getMemedMissingFieldLabel).join(', ')}.
+                    </p>
+                    <Button asChild variant="link" size="sm" className="mt-1 h-auto p-0">
+                      <Link to="/app/meu-cadastro-profissional">Completar cadastro profissional</Link>
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {(memed.availabilityError || memed.operationError) && (
+                <Alert variant="destructive" className="mt-3">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>Não foi possível abrir a prescrição digital</AlertTitle>
+                  <AlertDescription className="space-y-2">
+                    <p>{memed.operationError || memed.availabilityError}</p>
+                    {memed.availabilityError && (
+                      <Button variant="outline" size="sm" onClick={() => void memed.retryAvailability()}>
+                        Verificar novamente
+                      </Button>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
+            </section>
+          )}
+
           {prescricoes.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Pill className="h-12 w-12 mx-auto mb-2 opacity-20" />

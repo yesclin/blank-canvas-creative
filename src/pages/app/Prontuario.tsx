@@ -740,6 +740,7 @@ export default function Prontuario() {
     prescricoes,
     loading: prescricoesLoading,
     saving: prescricoesSaving,
+    currentProfessionalId: prescricaoProfId,
     savePrescricao,
     signPrescricao,
   } = usePrescricoesData(getContextPatientIdForTab('prescricoes'));
@@ -2036,6 +2037,8 @@ export default function Prontuario() {
             loading={prescricoesLoading}
             saving={prescricoesSaving}
             canEdit={canEditCurrentTab}
+            professionalId={prescricaoProfId}
+            patient={patient}
             patientName={patient?.full_name}
             onSave={savePrescricao}
             onSign={signPrescricao}
