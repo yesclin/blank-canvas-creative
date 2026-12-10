@@ -85,7 +85,7 @@ export function HistoryAuditTab({ evolutions, alerts, attachments }: HistoryAudi
           entity_id: evo.id,
           entity_name: evolutionTypeLabels[evo.evolution_type] ?? formatClinicalTypeLabel(evo.evolution_type),
           user_name: evo.professional_name || 'Sistema',
-          details: 'Evolução assinada digitalmente'
+          details: 'Evolução assinada com assinatura eletrônica simples'
         });
       }
 

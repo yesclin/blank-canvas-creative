@@ -35,7 +35,7 @@ const FIELD_TYPE_CONFIG: { value: TabFieldType; label: string; icon: React.Compo
   { value: 'image_upload', label: 'Upload de imagem', icon: ImageIcon, description: 'Envio de imagem única' },
   { value: 'image_gallery', label: 'Galeria de imagens', icon: ImageIcon, description: 'Upload múltiplo com legenda e classificação (antes/depois/evolução)' },
   { value: 'document_upload', label: 'Upload de documento', icon: FileUp, description: 'Envio de arquivo' },
-  { value: 'signature', label: 'Assinatura digital', icon: PenTool, description: 'Captura de assinatura' },
+  { value: 'signature', label: 'Assinatura eletrônica simples', icon: PenTool, description: 'Captura de assinatura' },
   { value: 'auto_date', label: 'Data do atendimento (auto)', icon: Clock, description: 'Preenchido automaticamente' },
 ];
 

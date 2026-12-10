@@ -199,7 +199,7 @@ export function useClinicalEvolutionFlow(patientId: string | null) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["clinical-evolutions", clinic?.id, patientId] });
-      toast.success("Evolução assinada digitalmente. Registro agora é imutável.");
+      toast.success("Evolução assinada com assinatura eletrônica simples. Registro agora é imutável.");
     },
     onError: (err: Error) => {
       toast.error(err.message || "Erro ao assinar evolução");

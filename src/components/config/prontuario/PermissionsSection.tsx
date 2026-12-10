@@ -237,7 +237,7 @@ export function PermissionsSection() {
                             <PenTool className="h-4 w-4" />
                             <span>Assinar</span>
                           </TooltipTrigger>
-                          <TooltipContent>Permite assinar registros digitalmente</TooltipContent>
+                          <TooltipContent>Permite assinar registros com assinatura eletrônica simples</TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
                     </TableHead>
@@ -332,7 +332,7 @@ export function PermissionsSection() {
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="bg-amber-100 text-amber-700">Assinar</Badge>
-            <span>Assinatura digital de registros</span>
+            <span>Assinatura eletrônica simples de registros</span>
           </div>
         </div>
       </CardContent>

@@ -4,3 +4,4 @@
 - Appointment creation uses create_appointment; the database overlap trigger serializes professional/date reservations and reschedules, while leaving unrelated historical updates untouched. Why: separate availability checks cannot prevent concurrent double-booking.
 
 - Aesthetics anamnesis readers share a current-source query and conservative legacy correlation; only explicit references or identical encounter-scoped content suppress a legacy row, and legacy editors are read-only. Why: avoid divergent new writes or hiding distinct clinical history.
+- Future certified signing providers must plug into useUnifiedDocumentSigning only after explicit approval, without replacing the current hash/evidence/audit pipeline in labeling-only changes. Why: keep signing centralized and avoid treating integrity hashes as certification.

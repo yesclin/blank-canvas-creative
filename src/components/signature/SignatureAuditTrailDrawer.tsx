@@ -1,7 +1,7 @@
 /**
  * SignatureAuditTrailDrawer
  *
- * Reusable drawer that shows the full audit trail of an Assinatura Avançada
+ * Reusable drawer that shows the full audit trail of an Assinatura eletrônica simples
  * YesClin for any signed document (consolidated_document, evolution, anamnesis).
  *
  * Sources of truth:
@@ -230,7 +230,7 @@ export function SignatureAuditTrailDrawer({
             Trilha de Auditoria
           </SheetTitle>
           <SheetDescription>
-            Evidências e timeline da Assinatura Avançada YesClin.
+            Evidências e timeline da Assinatura eletrônica simples.
           </SheetDescription>
         </SheetHeader>
 
@@ -290,15 +290,11 @@ export function SignatureAuditTrailDrawer({
                 <EvidenceRow
                   icon={Shield}
                   label="Nível"
-                  value={
-                    signature.signature_level === "advanced"
-                      ? "Assinatura Avançada YesClin"
-                      : signature.signature_level || "—"
-                  }
+                  value="Assinatura eletrônica simples"
                 />
                 <EvidenceRow
                   icon={Clock}
-                  label="Carimbo de tempo"
+                  label="Data e hora do registro"
                   value={fmtDate(signature.signed_at)}
                 />
                 <EvidenceRow
@@ -493,7 +489,7 @@ export function SignatureAuditTrailDrawer({
             <Separator />
             <p className="text-[10px] text-muted-foreground">
               Trilha imutável (append-only) — base para verificação de integridade
-              e não-repúdio do documento assinado.
+              e rastreabilidade do documento assinado.
             </p>
           </div>
         )}

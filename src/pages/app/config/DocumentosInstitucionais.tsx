@@ -201,7 +201,7 @@ function DocumentPreview({ form, activeDocType = 'anamnese' }: { form: DocumentS
                 <img src={form.signature_image_url} alt="Assinatura" className="h-6 object-contain" />
               )}
               {form.show_digital_signature && !form.signature_image_url && (
-                <div className="text-[9px] text-gray-300 italic">Assinatura Digital</div>
+                <div className="text-[9px] text-gray-300 italic">Assinatura eletrônica simples</div>
               )}
             </div>
           </div>
@@ -774,7 +774,7 @@ export default function DocumentosInstitucionais() {
 
                   <div className="flex items-center gap-2">
                     <Switch checked={form.show_digital_signature} onCheckedChange={v => update('show_digital_signature', v)} />
-                    <Label className="text-sm">Incluir assinatura digital</Label>
+                    <Label className="text-sm">Incluir assinatura eletrônica simples</Label>
                   </div>
                   {form.show_digital_signature && (
                     <div className="space-y-2">

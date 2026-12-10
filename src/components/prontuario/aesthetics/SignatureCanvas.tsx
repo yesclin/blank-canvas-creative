@@ -1,5 +1,5 @@
 /**
- * ESTÉTICA - Canvas de Assinatura Digital
+ * ESTÉTICA - Canvas de Assinatura eletrônica simples
  * 
  * Componente para captura de assinatura do paciente.
  * Emite os dados da assinatura automaticamente conforme o usuário desenha,

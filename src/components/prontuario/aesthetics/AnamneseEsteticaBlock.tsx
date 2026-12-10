@@ -851,7 +851,7 @@ export function AnamneseEsteticaBlock({
         actions.push(
           <Button key="sign" variant="outline" size="sm" onClick={handleSign}>
             <ShieldCheck className="h-4 w-4 mr-1.5" />
-            Assinatura Avançada YesClin
+            Assinatura eletrônica simples
           </Button>
         );
       }
@@ -872,7 +872,7 @@ export function AnamneseEsteticaBlock({
         actions.push(
           <Button key="sign" variant="outline" size="sm" onClick={handleSign}>
             <ShieldCheck className="h-4 w-4 mr-1.5" />
-            Assinatura Avançada YesClin
+            Assinatura eletrônica simples
           </Button>
         );
       }

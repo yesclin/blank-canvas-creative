@@ -13,3 +13,9 @@
 - [x] Correlacionar fontes nova e legada em Timeline e Visão Geral sem apagar históricos.
 - [x] Testar correlação, isolamento e ausência de novas escritas; 154 testes passaram; não publicar.
 - Validação das telas com sessão real indisponível: Supabase externo não permite emissão de sessão de teste.
+
+# P0-4 — Rotulagem da assinatura
+- [x] Corrigir textos de consentimento, evolução, anamnese e assinatura compartilhada, incluindo documentos gerados.
+- [x] Documentar no ponto central a futura integração certificada sem alterar hash, auditoria ou campos técnicos de persistência; somente rótulos descritivos atualizados.
+- [x] Varredura sem nomenclatura incorreta no escopo; 154 testes passaram e build OK; validação pública conferida com resposta simulada em computador e celular; não publicar.
+- Telas autenticadas não verificadas com sessão real: o Supabase externo não permite emissão de sessão de teste.

@@ -400,7 +400,7 @@ export function EvolucoesEsteticaBlock({
                       disabled={isSigning}
                     >
                       <FileSignature className="h-4 w-4 mr-1.5" />
-                      Assinatura Avançada YesClin
+                      Assinatura eletrônica simples
                     </Button>
                   </div>
                 )}

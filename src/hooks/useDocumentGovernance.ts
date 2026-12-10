@@ -89,7 +89,7 @@ export function useAddDocumentNote() {
   });
 }
 
-// ─── Sign document (Assinatura Avançada YesClin) ─────────
+// ─── Sign document (Assinatura eletrônica simples) ─────────
 // Same flow as prontuário: password reauth + SHA-256 hash + audit trail
 async function generateDocumentHash(content: unknown): Promise<string> {
   const jsonString = JSON.stringify(
@@ -159,7 +159,7 @@ export function useSignDocument() {
             ip_address: ipAddress,
             user_agent: userAgent,
             document_hash: documentHash,
-            sign_method_label: "Assinatura Avançada YesClin",
+            sign_method_label: "Assinatura eletrônica simples",
           } as any,
         })
         .eq("id", params.documentId);
@@ -189,7 +189,7 @@ export function useSignDocument() {
     onSuccess: (_, params) => {
       qc.invalidateQueries({ queryKey: ["attendance-detail"] });
       qc.invalidateQueries({ queryKey: ["doc-history", params.documentId] });
-      toast.success("Documento assinado com Assinatura Avançada YesClin.");
+      toast.success("Documento assinado com Assinatura eletrônica simples.");
     },
     onError: (err: Error) => {
       toast.error(err.message || "Erro ao assinar documento.");

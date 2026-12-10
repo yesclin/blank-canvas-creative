@@ -120,8 +120,8 @@ function shortHash(h?: string | null) {
 }
 
 function signMethodLabel(m?: string | null) {
-  if (m === 'saved_signature') return 'Assinatura salva (Avançada YesClin)';
-  if (m === 'handwritten') return 'Manuscrita (Avançada YesClin)';
+  if (m === 'saved_signature') return 'Assinatura salva (assinatura eletrônica simples)';
+  if (m === 'handwritten') return 'Manuscrita (assinatura eletrônica simples)';
   return m || '—';
 }
 
@@ -658,7 +658,7 @@ export async function generateAttendancePDF(
     addKeyValue('Status', hashesMatch ? 'Assinado e travado — íntegro' : 'Assinado — hash divergente (revisar)', 2);
     addKeyValue('Assinante', integrity.signer_name || '—', 2);
     addKeyValue('ID do usuário', integrity.signer_user_id || '—', 2);
-    addKeyValue('Modo', integrity.sign_method_label || signMethodLabel(integrity.sign_method), 2);
+    addKeyValue('Modo', signMethodLabel(integrity.sign_method), 2);
     addKeyValue(
       'Assinado em',
       integrity.signed_at

@@ -548,11 +548,11 @@ export default function ConfigSeguranca() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
                       <Label className="flex items-center gap-2">
-                        Habilitar assinatura digital
+                        Habilitar assinatura eletrônica simples
                         <Badge variant="secondary" className="text-xs">Prontuário</Badge>
                       </Label>
                       <p className="text-sm text-muted-foreground">
-                        Permite que profissionais assinem registros digitalmente
+                        Permite que profissionais assinem registros com assinatura eletrônica simples
                       </p>
                     </div>
                     <Switch 

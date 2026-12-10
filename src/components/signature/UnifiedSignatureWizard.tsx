@@ -3,7 +3,7 @@
  *
  * Single signature modal used across Prontuário and Atendimento.
  *
- * Pipeline (4 steps — Assinatura Avançada YesClin):
+ * Pipeline (4 steps — Assinatura eletrônica simples):
  *  Step 1 — Revisão     (document summary + irreversibility checkboxes)
  *  Step 2 — Assinatura  (saved signature OR handwritten on canvas)
  *  Step 3 — Selfie      (verification selfie via getUserMedia)
@@ -524,7 +524,7 @@ export function UnifiedSignatureWizard({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
-            Assinatura Avançada YesClin
+            Assinatura eletrônica simples
           </DialogTitle>
           <DialogDescription>
             Reautenticação, integridade, selfie de verificação, geolocalização e trilha de auditoria.

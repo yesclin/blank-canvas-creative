@@ -699,7 +699,7 @@ export function NewAnamnesisModelDialog({
                       <Checkbox checked={assinaturaDigital} onCheckedChange={v => setAssinaturaDigital(!!v)} />
                       <PenTool className="h-4 w-4 text-muted-foreground" />
                       <div>
-                        <span className="text-sm font-medium">Assinatura Digital</span>
+                        <span className="text-sm font-medium">Assinatura eletrônica simples</span>
                         <p className="text-xs text-muted-foreground">Captura de assinatura do paciente ou profissional</p>
                       </div>
                     </label>

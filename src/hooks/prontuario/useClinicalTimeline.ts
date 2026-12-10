@@ -213,7 +213,7 @@ export function useClinicalTimeline(patientId: string | null) {
       author_id: null,
       author_name: sig.signed_name,
       timestamp: sig.signed_at,
-      summary: `Registro assinado digitalmente por ${sig.signed_name}`,
+      summary: `Registro assinado com assinatura eletrônica simples por ${sig.signed_name}`,
       metadata: { medical_record_id: sig.medical_record_id },
       target_tab: 'evolucao',
       can_navigate: true,

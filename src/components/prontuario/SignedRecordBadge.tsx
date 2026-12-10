@@ -52,7 +52,7 @@ export function SignedRecordBadge({ signature, compact = false, clinicId }: Sign
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-xs">
             <div className="space-y-1 text-xs">
-              <p className="font-medium">Assinatura Avançada YesClin</p>
+              <p className="font-medium">Assinatura eletrônica simples</p>
               {signerName && <p>Por: {signerName}</p>}
               <p>Em: {formatDate(signature.signed_at)}</p>
               {signMethod && <p>Método: {signMethod === 'password_reauth' ? 'Senha' : signMethod}</p>}
@@ -68,7 +68,7 @@ export function SignedRecordBadge({ signature, compact = false, clinicId }: Sign
       <div className="rounded-lg border border-green-200 bg-green-50 p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-green-600" />
-          <span className="font-medium text-green-700">Assinatura Avançada YesClin</span>
+          <span className="font-medium text-green-700">Assinatura eletrônica simples</span>
           <Badge variant="outline" className="bg-green-100 text-green-700 border-green-300">
             <Lock className="h-3 w-3 mr-1" />
             Bloqueado

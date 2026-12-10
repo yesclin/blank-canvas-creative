@@ -179,19 +179,19 @@ export default function ValidarDocumento() {
             <AlertTriangle className="mx-auto h-16 w-16 mb-3" />
           )}
           <h1 className="text-xl font-bold">
-            {isValid ? 'Documento Válido' 
+            {isValid ? 'Documento Assinado' 
               : isDiscarded ? 'Documento Descartado'
               : isCancelled ? 'Documento Cancelado/Revogado' 
               : 'Rascunho (Não Assinado)'}
           </h1>
           <p className="text-sm opacity-90 mt-1">
             {isValid
-              ? 'Este documento foi assinado com Assinatura Avançada YesClin.'
+              ? 'Este documento foi assinado com Assinatura eletrônica simples.'
               : isDiscarded
               ? 'Este documento foi descartado e não possui validade.'
               : isCancelled
               ? 'Este documento foi cancelado ou revogado.'
-              : 'Este documento ainda não foi assinado digitalmente.'}
+              : 'Este documento ainda não foi assinado com assinatura eletrônica simples.'}
           </p>
         </div>
 
@@ -266,19 +266,19 @@ export default function ValidarDocumento() {
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-primary">
-                {isValid ? 'Assinatura Avançada Verificada' : 'Verificação Digital'}
+                {isValid ? 'Assinatura eletrônica simples registrada' : 'Verificação do registro'}
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
               {isValid
-                ? 'Este documento possui assinatura eletrônica avançada YesClin com hash de integridade e reautenticação do signatário.'
+                ? 'Este documento possui assinatura eletrônica simples no YesClin com hash de integridade e reautenticação do signatário.'
                 : 'Este documento foi verificado através do sistema YesClin.'}
             </p>
           </div>
 
           <div className="pt-2 border-t text-center">
             <p className="text-xs text-muted-foreground">
-              Validação digital • Assinatura Avançada YesClin
+              Verificação de integridade • Assinatura eletrônica simples
             </p>
           </div>
         </div>

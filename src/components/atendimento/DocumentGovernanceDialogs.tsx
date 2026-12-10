@@ -83,7 +83,7 @@ export function AddNoteDialog({ open, onOpenChange, documentId, clinicId, mode }
   );
 }
 
-// ─── Sign Document Dialog (Assinatura Avançada YesClin) ──
+// ─── Sign Document Dialog (Assinatura eletrônica simples) ──
 // Mirrors the prontuário's AdvancedSignatureDialog UX:
 // Two-step flow (Review + Authenticate), password reauth, irreversibility checks.
 interface SignDialogProps {
@@ -156,10 +156,10 @@ export function SignDocumentDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
-            Assinatura Avançada YesClin
+            Assinatura eletrônica simples
           </DialogTitle>
           <DialogDescription>
-            Assinatura eletrônica avançada com reautenticação e integridade documental
+            Assinatura eletrônica simples com reautenticação e integridade documental
           </DialogDescription>
         </DialogHeader>
 
@@ -324,7 +324,7 @@ export function SignDocumentDialog({
 
                   <Alert className="border-primary/30 bg-primary/5">
                     <Shield className="h-4 w-4" />
-                    <AlertTitle>Assinatura Avançada YesClin</AlertTitle>
+                    <AlertTitle>Assinatura eletrônica simples</AlertTitle>
                     <AlertDescription className="text-xs space-y-1">
                       <p>Ao confirmar, o sistema irá:</p>
                       <ul className="list-disc pl-4 space-y-0.5">

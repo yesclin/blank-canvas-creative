@@ -104,8 +104,8 @@ function buildSignatureBlockHtml(sig: AnamnesisSignatureBlock): string {
   if (!sig.signed) {
     return `
       <div style="margin-top:24px;padding:14px 16px;border:1px dashed #d1d5db;border-radius:6px;background:#fafafa;">
-        <div style="font-size:9px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;margin-bottom:4px;">Assinatura Digital</div>
-        <div style="font-size:10px;color:#6b7280;">Documento não assinado digitalmente.</div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;margin-bottom:4px;">Assinatura eletrônica simples</div>
+        <div style="font-size:10px;color:#6b7280;">Documento não assinado com assinatura eletrônica simples.</div>
       </div>`;
   }
 
@@ -115,7 +115,7 @@ function buildSignatureBlockHtml(sig: AnamnesisSignatureBlock): string {
 
   const rows: string[] = [];
   rows.push(
-    `<div style="font-size:10px;color:#1f2937;margin-bottom:6px;">Documento assinado digitalmente pelo sistema <strong>YesClin</strong>.</div>`
+    `<div style="font-size:10px;color:#1f2937;margin-bottom:6px;">Documento assinado com assinatura eletrônica simples no sistema <strong>YesClin</strong>.</div>`
   );
   rows.push(
     `<div style="font-size:9px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-top:8px;">Profissional responsável</div>`
@@ -137,7 +137,7 @@ function buildSignatureBlockHtml(sig: AnamnesisSignatureBlock): string {
 
   rows.push(
     `<div style="font-size:9px;color:#374151;margin-top:10px;line-height:1.5;">
-       <strong>Validação:</strong> Este documento foi assinado digitalmente no sistema YesClin e está vinculado ao registro clínico desta anamnese.
+       <strong>Validação:</strong> Este documento foi assinado com assinatura eletrônica simples no sistema YesClin e está vinculado ao registro clínico desta anamnese.
      </div>`
   );
 
@@ -168,7 +168,7 @@ function buildSignatureBlockHtml(sig: AnamnesisSignatureBlock): string {
   return `
     <div style="margin-top:24px;padding:14px 16px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;page-break-inside:avoid;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;color:#1d4ed8;text-transform:uppercase;">Assinatura Digital</div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;color:#1d4ed8;text-transform:uppercase;">Assinatura eletrônica simples</div>
         <span style="display:inline-block;padding:2px 8px;font-size:8px;font-weight:700;letter-spacing:1px;color:#065f46;background:#d1fae5;border:1px solid #a7f3d0;border-radius:999px;">ASSINADO</span>
       </div>
       ${rows.join('')}
@@ -419,7 +419,7 @@ function buildPremiumHtml(
         <div style="font-size:7px;color:#9ca3af;line-height:1.4;">
           ${docReference ? `<div>Nº ${docReference}</div>` : ''}
           ${docId ? `<div>ID: ${docId.substring(0, 8)}</div>` : ''}
-          <div>Documento com validação digital</div>
+          <div>Documento com verificação de integridade</div>
         </div>
       </div>`
     : '';

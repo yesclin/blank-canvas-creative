@@ -5,7 +5,7 @@
  *
  * Pipeline:
  *  1. Validate context (clinic, professional, document not yet signed).
- *  2. Re-authenticate user via password (Assinatura Avançada YesClin).
+ *  2. Re-authenticate user via password (assinatura eletrônica simples).
  *  3. Generate SHA-256 hash of the document snapshot for integrity.
  *  4. Upload the handwritten signature image (if provided) into
  *     `signature-evidence/<userId>/...` and capture the path as evidence.
@@ -270,6 +270,10 @@ export async function logSignatureEvent(
 // Backwards-compatible alias used internally below
 const logEvent = logSignatureEvent;
 
+// TODO (ICP-Brasil/gov.br): connect a certified provider at this central signing
+// entry point only after a dedicated integration is approved. The current flow
+// is a simple electronic signature; SHA-256 and audit evidence are not a
+// certified signature. Preserve the existing hash, evidence and audit pipeline.
 export function useUnifiedDocumentSigning() {
   const { clinic } = useClinicData();
   const { professionalId } = usePermissions();
@@ -353,7 +357,7 @@ export function useUnifiedDocumentSigning() {
           : savedSignatureDataUrl?.length ?? 0;
 
       const baseLogContext = {
-        screen: "Assinatura Avançada",
+        screen: "Assinatura eletrônica simples",
         component: "useUnifiedDocumentSigning",
         traceId,
         clinicId: clinic.id,
@@ -582,8 +586,8 @@ export function useUnifiedDocumentSigning() {
                   signature_id: sigRow.id,
                   sign_method_label:
                     method === "saved_signature"
-                      ? "Assinatura Avançada YesClin (assinatura salva)"
-                      : "Assinatura Avançada YesClin (manuscrita)",
+                      ? "Assinatura eletrônica simples (assinatura salva)"
+                      : "Assinatura eletrônica simples (manuscrita)",
                 },
               }
             : {
@@ -676,7 +680,7 @@ export function useUnifiedDocumentSigning() {
           details: { trace_id: traceId, method, signature_id: sigRow.id } as any,
         });
 
-        toast.success("Documento assinado com Assinatura Avançada YesClin.");
+        toast.success("Documento assinado com assinatura eletrônica simples.");
         return { success: true, signatureId: sigRow.id, documentHash };
       } catch (err: any) {
         logAppError(err, {

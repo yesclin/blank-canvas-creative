@@ -697,7 +697,7 @@ export function PrescricoesPediatriaBlock({
             {!isEditing && onSign && record && record.status !== 'signed' && (
               <Button onClick={() => onSign(record)}>
                 <CheckCircle2 className="h-4 w-4 mr-2" />
-                Assinar Digitalmente
+                Assinar eletronicamente
               </Button>
             )}
           </div>

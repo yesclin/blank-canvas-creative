@@ -120,7 +120,7 @@ export async function exportConsentPdf({
   })();
 
   writeKeyValue("Versão do termo", String(consent.term_version));
-  writeKeyValue("Status", "Aceito e assinado digitalmente");
+  writeKeyValue("Status", "Aceito e assinado com assinatura eletrônica simples");
   writeKeyValue("Data/hora do aceite", acceptedDate);
   writeKeyValue("Paciente", patientName);
   writeKeyValue("Profissional responsável", professionalName);
@@ -136,7 +136,7 @@ export async function exportConsentPdf({
   cursorY += 6;
 
   // Signature
-  writeLine("Assinatura digital do paciente", { size: 11, bold: true });
+  writeLine("Assinatura eletrônica simples do paciente", { size: 11, bold: true });
   cursorY += 2;
 
   if (consent.signature_data) {
@@ -198,7 +198,7 @@ export async function exportConsentPdf({
     pdf.setFont("helvetica", "italic");
     pdf.setFontSize(8);
     pdf.setTextColor(120, 120, 120);
-    const footer = "Documento assinado digitalmente pelo paciente no sistema YesClin.";
+    const footer = "Assinatura eletrônica simples registrada no YesClin.";
     pdf.text(footer, margin, pageHeight - 8);
     pdf.text(
       `Página ${i} de ${pageCount}`,

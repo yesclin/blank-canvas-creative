@@ -515,7 +515,7 @@ export function ConsentModule({
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <FileCheck className="h-5 w-5" />
-                  {step === 'read' ? templates[selectedType].title : 'Assinatura Digital'}
+                  {step === 'read' ? templates[selectedType].title : 'Assinatura eletrônica simples'}
                 </DialogTitle>
                 <div className="flex items-center gap-2">
                   <Badge variant="outline">Versão {templates[selectedType].version}</Badge>
@@ -662,7 +662,7 @@ export function ConsentModule({
 
               {selectedConsent.signature_data && (
                 <div className="border-t pt-4 mt-4">
-                  <Label className="text-sm">Assinatura Digital do Paciente</Label>
+                  <Label className="text-sm">Assinatura eletrônica simples do Paciente</Label>
                   <div className="border rounded-lg p-4 mt-2 bg-white">
                     <img 
                       src={selectedConsent.signature_data} 
