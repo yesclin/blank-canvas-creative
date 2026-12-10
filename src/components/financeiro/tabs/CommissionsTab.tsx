@@ -7,26 +7,21 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Plus, Settings2, Loader2 } from "lucide-react";
+import { MoreHorizontal, Loader2 } from "lucide-react";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
-import { useActiveClinicScope } from "@/hooks/useActiveClinicScope";
 import { usePermissions } from "@/hooks/usePermissions";
 import {
   useCommissions, useCommissionActions, CommissionStatus,
 } from "@/hooks/finance/useCommissions";
-import {
-  useCommissionRules, useCommissionRuleActions, CommissionRule, CommissionRuleKind,
-} from "@/hooks/finance/useCommissionRules";
 
 const fmt = (v: number | null | undefined) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(v ?? 0));
@@ -110,7 +105,11 @@ export function CommissionsTab() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap">
           <CardTitle className="text-base">Comissões</CardTitle>
-          {canManage && <RulesDialog professionals={professionals as any} procedures={procedures as any} />}
+          {canManage && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Regras de comissão em revisão. A configuração está temporariamente indisponível.
+            </p>
+          )}
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
@@ -262,210 +261,5 @@ export function CommissionsTab() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-// ============================================================
-// Sub-componente: Regras
-// ============================================================
-function RulesDialog({
-  professionals, procedures,
-}: {
-  professionals: Array<{ id: string; full_name: string }>;
-  procedures: Array<{ id: string; name: string }>;
-}) {
-  const { scope } = useActiveClinicScope();
-  const clinicId = scope?.clinicId;
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<Partial<CommissionRule> | null>(null);
-  const { data: rules = [], isLoading } = useCommissionRules();
-  const { upsert, remove, toggleActive } = useCommissionRuleActions();
-
-  const { data: insurances = [] } = useQuery({
-    queryKey: ["commissions-insurances"],
-    queryFn: async () => {
-      const { data } = await supabase.from("insurances").select("id, name").order("name");
-      return data ?? [];
-    },
-  });
-
-  const emptyRule = (): Partial<CommissionRule> => ({
-    kind: "percentual",
-    percentual: 10,
-    valor_fixo: null,
-    pay_trigger: "on_finish",
-    priority: 0,
-    is_active: true,
-    applies_to_particular: false,
-    applies_to_convenio: false,
-  });
-
-  const save = () => {
-    if (!editing || !clinicId) return;
-    upsert.mutate(
-      {
-        ...(editing as any),
-        clinic_id: clinicId,
-        kind: (editing.kind ?? "percentual") as CommissionRuleKind,
-      },
-      { onSuccess: () => setEditing(null) },
-    );
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm"><Settings2 className="h-4 w-4 mr-1" />Regras</Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Regras de Comissão</DialogTitle></DialogHeader>
-
-        <div className="flex justify-end mb-2">
-          <Button size="sm" onClick={() => setEditing(emptyRule())}>
-            <Plus className="h-4 w-4 mr-1" /> Nova regra
-          </Button>
-        </div>
-
-        {isLoading ? (
-          <div className="py-6 flex justify-center"><Loader2 className="animate-spin h-5 w-5" /></div>
-        ) : rules.length === 0 ? (
-          <div className="text-sm text-muted-foreground py-6 text-center">Nenhuma regra cadastrada.</div>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Alvo</TableHead>
-                <TableHead>Valor</TableHead>
-                <TableHead>Gatilho</TableHead>
-                <TableHead>Ativa</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rules.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="text-xs">{r.kind}</TableCell>
-                  <TableCell className="text-xs">
-                    {r.professional?.full_name && <div>👤 {r.professional.full_name}</div>}
-                    {r.procedure?.name && <div>🩺 {r.procedure.name}</div>}
-                    {r.insurance?.name && <div>🏥 {r.insurance.name}</div>}
-                    {r.applies_to_particular && <div>💵 Particular</div>}
-                    {r.applies_to_convenio && <div>🏥 Todos convênios</div>}
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    {r.percentual ? `${r.percentual}%` : r.valor_fixo ? fmt(r.valor_fixo) : "-"}
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    {r.pay_trigger === "on_payment" ? "No recebimento" : "Ao finalizar"}
-                  </TableCell>
-                  <TableCell>
-                    <Switch checked={r.is_active}
-                      onCheckedChange={(v) => toggleActive.mutate({ id: r.id, is_active: v })} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button size="sm" variant="ghost" onClick={() => setEditing(r)}>Editar</Button>
-                    <Button size="sm" variant="ghost" onClick={() => remove.mutate(r.id)}>Excluir</Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-
-        {editing && (
-          <div className="border-t pt-4 space-y-3">
-            <div className="text-sm font-semibold">{editing.id ? "Editar" : "Nova"} regra</div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-xs">Tipo</Label>
-                <Select value={editing.kind ?? "percentual"} onValueChange={(v) => setEditing({ ...editing, kind: v as CommissionRuleKind })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="percentual">Percentual</SelectItem>
-                    <SelectItem value="fixo">Valor fixo</SelectItem>
-                    <SelectItem value="por_procedimento">Por procedimento</SelectItem>
-                    <SelectItem value="por_especialidade">Por especialidade</SelectItem>
-                    <SelectItem value="por_convenio">Por convênio</SelectItem>
-                    <SelectItem value="por_particular">Por particular</SelectItem>
-                    <SelectItem value="por_pacote">Por pacote</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="text-xs">Gatilho</Label>
-                <Select value={editing.pay_trigger ?? "on_finish"} onValueChange={(v) => setEditing({ ...editing, pay_trigger: v as any })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="on_finish">Ao finalizar atendimento</SelectItem>
-                    <SelectItem value="on_payment">Quando o pagamento for recebido</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="text-xs">Percentual (%)</Label>
-                <Input type="number" step="0.01" value={editing.percentual ?? ""} onChange={(e) => setEditing({ ...editing, percentual: e.target.value === "" ? null : Number(e.target.value) })} />
-              </div>
-              <div>
-                <Label className="text-xs">Valor fixo (R$)</Label>
-                <Input type="number" step="0.01" value={editing.valor_fixo ?? ""} onChange={(e) => setEditing({ ...editing, valor_fixo: e.target.value === "" ? null : Number(e.target.value) })} />
-              </div>
-              <div>
-                <Label className="text-xs">Profissional</Label>
-                <Select value={editing.professional_id ?? "any"} onValueChange={(v) => setEditing({ ...editing, professional_id: v === "any" ? null : v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="any">Qualquer</SelectItem>
-                    {professionals.map((p) => (<SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="text-xs">Procedimento</Label>
-                <Select value={editing.procedure_id ?? "any"} onValueChange={(v) => setEditing({ ...editing, procedure_id: v === "any" ? null : v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="any">Qualquer</SelectItem>
-                    {procedures.map((p) => (<SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="text-xs">Convênio</Label>
-                <Select value={editing.insurance_id ?? "any"} onValueChange={(v) => setEditing({ ...editing, insurance_id: v === "any" ? null : v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="any">Qualquer</SelectItem>
-                    {(insurances as any[]).map((i) => (<SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="text-xs">Prioridade</Label>
-                <Input type="number" value={editing.priority ?? 0} onChange={(e) => setEditing({ ...editing, priority: Number(e.target.value) })} />
-              </div>
-              <div className="flex items-center gap-2">
-                <Switch checked={!!editing.applies_to_particular} onCheckedChange={(v) => setEditing({ ...editing, applies_to_particular: v })} />
-                <Label className="text-xs">Aplicar a particular</Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Switch checked={!!editing.applies_to_convenio} onCheckedChange={(v) => setEditing({ ...editing, applies_to_convenio: v })} />
-                <Label className="text-xs">Aplicar a todos os convênios</Label>
-              </div>
-              <div className="col-span-2">
-                <Label className="text-xs">Observações</Label>
-                <Textarea rows={2} value={editing.notes ?? ""} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setEditing(null)}>Cancelar</Button>
-              <Button onClick={save} disabled={upsert.isPending}>
-                {upsert.isPending && <Loader2 className="h-4 w-4 animate-spin mr-1" />}Salvar
-              </Button>
-            </div>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
   );
 }
