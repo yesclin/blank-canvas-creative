@@ -73,6 +73,22 @@ CREATE FUNCTION check_slot_available(uuid,uuid,date,time,time) RETURNS boolean L
             for path in migrations:
                 sql(path.read_text())
 
+            # Exercise the real public wrapper and the P0-2 migration without
+            # connecting to production or consuming its rate-limit counters.
+            sql("""
+CREATE FUNCTION enforce_rate_limit(text,text,integer,integer) RETURNS void LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
+CREATE FUNCTION request_client_ip() RETURNS text LANGUAGE sql AS $$ SELECT 'isolated-test'::text $$;
+""")
+            wrapper_source = (ROOT / "supabase/migrations/20260914000559_84adbc3a-e089-4ec4-8cc6-28393f01b955.sql").read_text()
+            wrapper_start = wrapper_source.index("CREATE OR REPLACE FUNCTION public.get_booked_slots(")
+            wrapper_end = wrapper_source.index("ALTER FUNCTION public.check_slot_available", wrapper_start)
+            for path in sorted((ROOT / "supabase/migrations").glob("*.sql")):
+                if "CREATE OR REPLACE FUNCTION public.get_booked_slots__inner(" in path.read_text():
+                    sql(path.read_text())
+            sql(wrapper_source[wrapper_start:wrapper_end])
+            sql((ROOT / "supabase/tests/booked_slots_status_consistency.sql").read_text())
+            print("PASS finalized occupies public booked slots, availability check and overlap trigger; canceled/absent release slots")
+
             # Both sessions start together; winner keeps the transaction open
             # so the loser must wait and then observe the committed reservation.
             for day, modes in [(1, (True, True)), (2, (False, False)), (3, (True, False))]:
