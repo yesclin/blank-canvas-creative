@@ -16983,6 +16983,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      create_appointment: { Args: { p_appointment: Json }; Returns: string }
       create_professional_from_invitation: {
         Args: {
           p_clinic_id: string

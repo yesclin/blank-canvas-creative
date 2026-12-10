@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { APPOINTMENT_CONFLICT_MESSAGE, isAppointmentConflict } from "@/lib/appointmentConflict";
 
 export default function PatientDataStep() {
   const { clinic } = useOutletContext<{ clinic: PublicClinicData }>();
@@ -48,26 +49,7 @@ export default function PatientDataStep() {
     setIsSubmitting(true);
 
     try {
-      // 1. Re-check slot availability
-      const { data: available } = await supabase.rpc("check_slot_available", {
-        _clinic_id: clinic.id,
-        _professional_id: professionalId,
-        _scheduled_date: dateStr,
-        _start_time: startTime,
-        _end_time: endTime,
-      });
-
-      if (!available) {
-        toast.error("Este horário acabou de ser ocupado. Por favor, escolha outro.");
-        const params = new URLSearchParams();
-        params.set("professional", professionalId);
-        if (specialtyId) params.set("specialty", specialtyId);
-        if (procedureId) params.set("procedure", procedureId);
-        navigate(`/agendar/${clinic.slug}/horarios?${params.toString()}`);
-        return;
-      }
-
-      // 2. Find or create patient
+      // Find or create patient; the slot check and reservation happen together below.
       const { data: patientId, error: patErr } = await supabase.rpc("find_or_create_public_patient", {
         _clinic_id: clinic.id,
         _full_name: form.full_name.trim(),
@@ -94,8 +76,7 @@ export default function PatientDataStep() {
 
       // 5. Create appointment
       const { error: apptErr } = await supabase
-        .from("appointments")
-        .insert({
+        .rpc("create_appointment", { p_appointment: {
           clinic_id: clinic.id,
           patient_id: patientId,
           professional_id: professionalId,
@@ -111,9 +92,18 @@ export default function PatientDataStep() {
           appointment_type: procedureId ? "procedimento" : "consulta",
           care_mode: "presencial",
           notes: "Agendamento realizado pelo link público da clínica.",
-        });
+        } });
 
       if (apptErr) {
+        if (isAppointmentConflict(apptErr)) {
+          toast.error(APPOINTMENT_CONFLICT_MESSAGE);
+          const params = new URLSearchParams();
+          params.set("professional", professionalId);
+          if (specialtyId) params.set("specialty", specialtyId);
+          if (procedureId) params.set("procedure", procedureId);
+          navigate(`/agendar/${clinic.slug}/horarios?${params.toString()}`);
+          return;
+        }
         console.error("Appointment creation error:", apptErr);
         if (apptErr.message?.includes("row-level security")) {
           throw new Error("Agendamento online não está habilitado nesta clínica.");

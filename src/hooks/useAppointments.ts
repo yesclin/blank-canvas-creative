@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { usePlanLimitGate } from "@/hooks/usePlanLimitGate";
 import { getCachedClinicContext } from "@/hooks/useClinicContext";
 import { ensureAppointmentCharge, cancelAppointmentCharges, generateAppointmentCommission } from "@/services/finance/appointmentCharges";
+import { APPOINTMENT_CONFLICT_MESSAGE, isAppointmentConflict } from "@/lib/appointmentConflict";
 
 export type AppointmentStatus = 
   | "nao_confirmado"
@@ -175,9 +176,8 @@ export function useCreateAppointment() {
         if (proc?.price) expectedValue = Number(proc.price);
       }
 
-      const { data: appointment, error } = await supabase
-        .from("appointments")
-        .insert({
+      const { data: appointmentId, error } = await supabase
+        .rpc("create_appointment", { p_appointment: {
           clinic_id: clinicId,
           patient_id: data.patient_id,
           professional_id: data.professional_id,
@@ -201,11 +201,18 @@ export function useCreateAppointment() {
           expected_value: expectedValue || null,
           amount_expected: expectedValue || 0,
           treatment_package_id: data.treatment_package_id || null,
-        })
-        .select()
-        .single();
+        } });
       
       if (error) throw error;
+      if (!appointmentId) throw new Error("Não foi possível criar o agendamento.");
+      const { data: appointment, error: readError } = await supabase
+        .from("appointments")
+        .select("*")
+        .eq("id", appointmentId)
+        .limit(1)
+        .maybeSingle();
+      if (readError) throw readError;
+      if (!appointment) throw new Error("Não foi possível consultar o agendamento criado.");
 
       // Fase 3 — gera cobrança pendente vinculada (dedup por appointment_id).
       // Convênio/cortesia/isento e valor zero são automaticamente ignorados.
@@ -218,6 +225,10 @@ export function useCreateAppointment() {
       toast.success("Agendamento criado com sucesso!");
     },
     onError: (error: Error) => {
+      if (isAppointmentConflict(error)) {
+        toast.error(APPOINTMENT_CONFLICT_MESSAGE);
+        return;
+      }
       // Limite do plano: o gate (frontend) ou o trigger (backend) já bloqueou.
       if (error.message === 'PLAN_LIMIT_REACHED') return;
       if (error.message?.includes('PLAN_LIMIT_REACHED')) {
