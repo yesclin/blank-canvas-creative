@@ -179,7 +179,7 @@ export default function ValidarDocumento() {
             <AlertTriangle className="mx-auto h-16 w-16 mb-3" />
           )}
           <h1 className="text-xl font-bold">
-            {isValid ? 'Documento Assinado' 
+            {isValid ? 'Documento Assinado'
               : isDiscarded ? 'Documento Descartado'
               : isCancelled ? 'Documento Cancelado/Revogado' 
               : 'Rascunho (Não Assinado)'}
